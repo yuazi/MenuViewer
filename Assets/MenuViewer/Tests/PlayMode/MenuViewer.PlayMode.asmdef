@@ -1,0 +1,21 @@
+{
+  "name": "MenuViewer.PlayMode.Tests",
+  "rootNamespace": "MenuViewer.Tests.PlayMode",
+  "references": [
+    "MenuViewer.Runtime",
+    "Unity.XR.ARFoundation",
+    "Unity.XR.ARSubsystems"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "noEngineReferences": false
+}
