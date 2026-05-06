@@ -101,7 +101,7 @@ namespace MenuViewer.Ocr
         {
             if (string.IsNullOrWhiteSpace(json))
             {
-                DispatchResult(new OcrRecognitionResult(0, 0, Array.Empty<RecognizedTextLine>(), 0, 1, "Native OCR returned an empty result."));
+                DispatchResult(new OcrRecognitionResult(0, 0, Array.Empty<RecognizedTextLine>(), 0, 1, "Native OCR returned an empty result.", 0f));
                 return;
             }
 
@@ -110,7 +110,7 @@ namespace MenuViewer.Ocr
                 var result = JsonUtility.FromJson<NativeTextResultDto>(json);
                 if (result == null || result.lines == null)
                 {
-                    DispatchResult(new OcrRecognitionResult(0, 0, Array.Empty<RecognizedTextLine>(), 0, 1, "Native OCR returned malformed JSON."));
+                    DispatchResult(new OcrRecognitionResult(0, 0, Array.Empty<RecognizedTextLine>(), 0, 1, "Native OCR returned malformed JSON.", 0f));
                     return;
                 }
 
@@ -132,12 +132,14 @@ namespace MenuViewer.Ocr
                     lines,
                     result.rotationDegrees,
                     result.attemptCount,
-                    result.errorMessage));
+                    result.errorMessage,
+                    result.qualityScore,
+                    result.ocrEngine));
             }
             catch (Exception exception)
             {
-                Debug.LogWarning($"Failed to parse native OCR result: {exception.Message}");
-                DispatchResult(new OcrRecognitionResult(0, 0, Array.Empty<RecognizedTextLine>(), 0, 1, exception.Message));
+                Debug.LogWarning($"[NativeOcrBridge] Failed to parse native OCR result: {exception.Message}");
+                DispatchResult(new OcrRecognitionResult(0, 0, Array.Empty<RecognizedTextLine>(), 0, 1, exception.Message, 0f));
             }
         }
 
@@ -156,6 +158,8 @@ namespace MenuViewer.Ocr
             public int rotationDegrees;
             public int attemptCount;
             public string errorMessage;
+            public float qualityScore;
+            public string ocrEngine;
             public NativeTextLineDto[] lines;
         }
 

@@ -10,6 +10,19 @@ namespace MenuViewer.Food
         private static readonly Regex PunctuationPattern = new Regex(@"[^\p{L}\p{Nd}\s]");
         private static readonly Regex WhitespacePattern = new Regex(@"\s+");
 
+        // OCR confusion pairs: what OCR produces → what it should be.
+        // Applied to already-normalized (lowercase, no punctuation) text to generate an
+        // alternative candidate form. FoodMatcher scores both raw and corrected and keeps
+        // whichever is higher, so false substitutions are harmless.
+        private static readonly (string From, string To)[] OcrConfusions =
+        {
+            ("rn", "m"),  // printed 'm' OCR'd as 'rn'  (e.g. "rnushroom" → "mushroom")
+            ("vv", "w"),  // printed 'w' OCR'd as 'vv'  (e.g. "vvater" → "water")
+            ("cl", "d"),  // printed 'd' OCR'd as 'cl'  (e.g. "cluck" → "duck")
+            ("0", "o"),   // digit zero for letter oh    (e.g. "c0ffee" → "coffee")
+            ("1", "l"),   // digit one for lowercase L   (e.g. "1emon" → "lemon")
+        };
+
         public static string Normalize(string rawText)
         {
             if (string.IsNullOrWhiteSpace(rawText))
@@ -31,6 +44,27 @@ namespace MenuViewer.Food
 
             var withoutPunctuation = PunctuationPattern.Replace(builder.ToString(), " ");
             return WhitespacePattern.Replace(withoutPunctuation, " ").Trim();
+        }
+
+        /// <summary>
+        /// Returns a confusion-corrected alternative of an already-normalized string.
+        /// The result equals the input when no confusion patterns are present.
+        /// Callers should score both the raw and corrected forms and use the maximum.
+        /// </summary>
+        public static string ApplyOcrConfusions(string normalized)
+        {
+            if (string.IsNullOrEmpty(normalized))
+            {
+                return normalized;
+            }
+
+            var result = normalized;
+            foreach (var (from, to) in OcrConfusions)
+            {
+                result = result.Replace(from, to);
+            }
+
+            return result;
         }
 
         public static bool IsLikelyDescription(string rawText)

@@ -51,7 +51,12 @@ namespace MenuViewer.Editor
             project.SetBuildProperty(mainTarget, "IPHONEOS_DEPLOYMENT_TARGET", "15.0");
             project.SetBuildProperty(frameworkTarget, "IPHONEOS_DEPLOYMENT_TARGET", "15.0");
             project.SetBuildProperty(frameworkTarget, "CLANG_ENABLE_MODULES", "YES");
+
             EnsureIl2CppStaticLibraryLinked(project, frameworkTarget);
+
+            // Vision.framework is a system Apple framework — no pod required.
+            // Available since iOS 13; needed for the handwriting fallback OCR path.
+            EnsureSystemFrameworkLinked(project, frameworkTarget, "Vision.framework");
 
             project.WriteToFile(projectPath);
         }
@@ -66,6 +71,19 @@ namespace MenuViewer.Editor
             }
 
             project.AddFileToBuild(frameworkTarget, fileGuid);
+        }
+
+        private static void EnsureSystemFrameworkLinked(PBXProject project, string targetGuid, string frameworkName)
+        {
+            var fileGuid = project.FindFileGuidByProjectPath($"System/Library/Frameworks/{frameworkName}");
+            if (string.IsNullOrEmpty(fileGuid))
+            {
+                fileGuid = project.AddFrameworkToProject(targetGuid, frameworkName, false);
+            }
+            else
+            {
+                project.AddFileToBuild(targetGuid, fileGuid);
+            }
         }
 
         private static void WritePodfile(string pathToBuiltProject)
@@ -118,6 +136,9 @@ end
                 return;
             }
 
+            // No Podfile yet — write a fresh one.
+            // Migration note: Vision.framework is a system Apple framework and does NOT
+            // require a CocoaPods entry. Only ML Kit needs the pod declaration below.
             File.WriteAllText(podfilePath,
 @"source 'https://cdn.cocoapods.org/'
 platform :ios, '15.0'

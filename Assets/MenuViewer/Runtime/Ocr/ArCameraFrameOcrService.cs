@@ -10,10 +10,20 @@ namespace MenuViewer.Ocr
     [RequireComponent(typeof(ARCameraManager))]
     public sealed class ArCameraFrameOcrService : MonoBehaviour, IOcrService, IOcrDiagnosticsSource
     {
-        [SerializeField] private float framesPerSecond = 2f;
-        [SerializeField] private int maxImageDimension = 960;
+        // 3 fps balances latency vs. CPU; 2 fps was too sluggish on dense menus.
+        [SerializeField] private float framesPerSecond = 3f;
+
+        // 1280 max dimension preserves small text that 960 clips (common on dense menus).
+        [SerializeField] private int maxImageDimension = 1280;
+
+        // Never submit an image narrower than this; tiny images hurt small-text detection.
+        [SerializeField] private int minImageDimension = 640;
+
         [SerializeField] private bool autoStart = true;
         [SerializeField] private float maxRecognitionSeconds = 3f;
+
+        // Cap pending results so a very slow Update loop can't accumulate stale frames.
+        private const int MaxPendingResults = 2;
 
         private readonly Queue<OcrRecognitionResult> pendingResults = new Queue<OcrRecognitionResult>();
         private readonly object resultLock = new object();
@@ -142,8 +152,16 @@ namespace MenuViewer.Ocr
 
         private void SubmitImage(XRCpuImage image)
         {
-            var scale = Mathf.Max(1, Mathf.CeilToInt(Mathf.Max(image.width, image.height) / (float)Mathf.Max(1, maxImageDimension)));
-            var outputDimensions = new Vector2Int(Mathf.Max(1, image.width / scale), Mathf.Max(1, image.height / scale));
+            // Compute a float scale so dimensions stay as close to maxImageDimension as possible.
+            // The old CeilToInt approach over-shrunk: a 1280-px image with 960 max became 640 (ceil(1.33)=2).
+            // Now we clamp the longer side to [minImageDimension, maxImageDimension].
+            var longestSide = Mathf.Max(image.width, image.height);
+            var scaledLongest = Mathf.Clamp(longestSide, minImageDimension, maxImageDimension);
+            var scaleFactor = longestSide / (float)scaledLongest;
+            var outWidth = Mathf.Max(1, Mathf.RoundToInt(image.width / scaleFactor));
+            var outHeight = Mathf.Max(1, Mathf.RoundToInt(image.height / scaleFactor));
+
+            var outputDimensions = new Vector2Int(outWidth, outHeight);
             var conversionParams = new XRCpuImage.ConversionParams
             {
                 inputRect = new RectInt(0, 0, image.width, image.height),
@@ -179,6 +197,13 @@ namespace MenuViewer.Ocr
         {
             lock (resultLock)
             {
+                // Drop the oldest pending result if we're accumulating faster than Update() drains.
+                if (pendingResults.Count >= MaxPendingResults)
+                {
+                    pendingResults.Dequeue();
+                    Debug.LogWarning("[ArCameraFrameOcrService] Dropped stale OCR result (Update() lagging behind recognition).");
+                }
+
                 pendingResults.Enqueue(result);
             }
         }

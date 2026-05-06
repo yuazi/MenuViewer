@@ -33,6 +33,10 @@ namespace MenuViewer.Food
                     continue;
                 }
 
+                // confidence=1 → multiplier=1 (existing behaviour preserved).
+                // confidence=0 → multiplier=0.7 (low-confidence lines are discounted, not dropped).
+                var confidenceMultiplier = 0.7f + 0.3f * Mathf.Clamp01(line.confidence);
+
                 foreach (var item in catalog.Items)
                 {
                     if (item == null)
@@ -40,7 +44,7 @@ namespace MenuViewer.Food
                         continue;
                     }
 
-                    var score = ScoreItem(normalizedLine, item);
+                    var score = ScoreItem(normalizedLine, item) * confidenceMultiplier;
                     if (score < matchThreshold)
                     {
                         continue;
@@ -69,6 +73,10 @@ namespace MenuViewer.Food
 
         private static float ScoreItem(string normalizedLine, FoodItemDefinition item)
         {
+            // Generate a confusion-corrected alternative once per line, outside the alias loop.
+            var correctedLine = FoodTextNormalizer.ApplyOcrConfusions(normalizedLine);
+            var hasCorrected = !string.Equals(correctedLine, normalizedLine, StringComparison.Ordinal);
+
             var best = 0f;
 
             foreach (var alias in item.Aliases)
@@ -79,12 +87,20 @@ namespace MenuViewer.Food
                     continue;
                 }
 
+                // Exact / whole-phrase match on original or corrected form → perfect score.
                 if (normalizedLine == normalizedAlias || ContainsWholePhrase(normalizedLine, normalizedAlias))
                 {
                     return 1f;
                 }
 
-                best = Mathf.Max(best, ScoreAlias(normalizedLine, normalizedAlias));
+                if (hasCorrected && (correctedLine == normalizedAlias || ContainsWholePhrase(correctedLine, normalizedAlias)))
+                {
+                    return 1f;
+                }
+
+                var scoreOriginal = ScoreAlias(normalizedLine, normalizedAlias);
+                var scoreCorrected = hasCorrected ? ScoreAlias(correctedLine, normalizedAlias) : scoreOriginal;
+                best = Mathf.Max(best, Mathf.Max(scoreOriginal, scoreCorrected));
             }
 
             return best;
