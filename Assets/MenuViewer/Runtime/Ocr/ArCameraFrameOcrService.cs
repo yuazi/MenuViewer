@@ -149,7 +149,9 @@ namespace MenuViewer.Ocr
                 inputRect = new RectInt(0, 0, image.width, image.height),
                 outputDimensions = outputDimensions,
                 outputFormat = TextureFormat.RGBA32,
-                transformation = XRCpuImage.Transformation.MirrorY
+                // No transformation: the iOS bridge applies UIImageOrientation for rotation.
+                // A MirrorY flip here can't be undone by rotation, leaving OCR to read mirrored text.
+                transformation = XRCpuImage.Transformation.None
             };
 
             var dataSize = image.GetConvertedDataSize(conversionParams);

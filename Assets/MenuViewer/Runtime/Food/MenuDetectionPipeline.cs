@@ -15,14 +15,17 @@ namespace MenuViewer.Food
         private FoodMatcher matcher;
         private FoodMatchStabilizer stabilizer;
         private IReadOnlyList<RecognizedTextLine> currentRawLines = Array.Empty<RecognizedTextLine>();
+        private IReadOnlyList<FoodMatch> currentCandidateMatches = Array.Empty<FoodMatch>();
         private IReadOnlyList<FoodMatch> currentStableMatches = Array.Empty<FoodMatch>();
         private OcrRecognitionResult currentOcrStatus;
 
+        public event Action<IReadOnlyList<FoodMatch>> CandidateMatchesUpdated;
         public event Action<IReadOnlyList<FoodMatch>> StableMatchesUpdated;
         public event Action<IReadOnlyList<RecognizedTextLine>> RawLinesUpdated;
 
         public FoodCatalog Catalog => catalog;
         public IReadOnlyList<RecognizedTextLine> CurrentRawLines => currentRawLines;
+        public IReadOnlyList<FoodMatch> CurrentCandidateMatches => currentCandidateMatches;
         public IReadOnlyList<FoodMatch> CurrentStableMatches => currentStableMatches;
         public OcrRecognitionResult CurrentOcrStatus => currentOcrStatus;
 
@@ -39,12 +42,13 @@ namespace MenuViewer.Food
                 diagnosticsSource.OnRecognitionResult -= HandleRecognitionResult;
             }
 
-            catalog = foodCatalog;
+            catalog = foodCatalog != null ? foodCatalog : DemoFoodCatalogFactory.CreateCatalog();
             ocrService = service;
             diagnosticsSource = service as IOcrDiagnosticsSource;
             matcher = new FoodMatcher(matchThreshold);
             stabilizer = new FoodMatchStabilizer();
             currentRawLines = Array.Empty<RecognizedTextLine>();
+            currentCandidateMatches = Array.Empty<FoodMatch>();
             currentStableMatches = Array.Empty<FoodMatch>();
             currentOcrStatus = default;
 
@@ -115,11 +119,13 @@ namespace MenuViewer.Food
 
             if (catalog == null)
             {
-                return;
+                catalog = DemoFoodCatalogFactory.CreateCatalog();
             }
 
             var now = lines != null && lines.Count > 0 ? lines[0].timestamp : Time.realtimeSinceStartupAsDouble;
             var rawMatches = matcher.Match(lines, catalog);
+            currentCandidateMatches = rawMatches;
+            CandidateMatchesUpdated?.Invoke(currentCandidateMatches);
             currentStableMatches = stabilizer.Update(rawMatches, now);
             StableMatchesUpdated?.Invoke(currentStableMatches);
         }

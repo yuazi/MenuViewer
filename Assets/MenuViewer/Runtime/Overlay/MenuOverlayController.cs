@@ -7,16 +7,27 @@ namespace MenuViewer.Overlay
 {
     public sealed class MenuOverlayController : MonoBehaviour
     {
+        private const float CardWidthLimit = 520f;
+        private const float CardHeight = 118f;
+        private const float CardGap = 8f;
+        private const float CardAnchorGap = 10f;
+        private const float ScreenMargin = 12f;
+        private const float StatusPanelWidth = 340f;
+
         [SerializeField] private MenuDetectionPipeline pipeline;
         [SerializeField] private FoodCatalog catalog;
 
-        private IReadOnlyList<FoodMatch> matches = new List<FoodMatch>();
+        private IReadOnlyList<FoodMatch> stableMatches = new List<FoodMatch>();
+        private IReadOnlyList<FoodMatch> candidateMatches = new List<FoodMatch>();
         private IReadOnlyList<MenuViewer.Ocr.RecognizedTextLine> rawLines = new List<MenuViewer.Ocr.RecognizedTextLine>();
         private GUIStyle badgeStyle;
         private GUIStyle badgeTitleStyle;
         private GUIStyle chipStyle;
         private GUIStyle smallTextStyle;
         private GUIStyle panelStyle;
+        private GUIStyle panelTextStyle;
+        private GUIStyle panelTitleStyle;
+        private GUIStyle panelToggleStyle;
         private Texture2D pixelTexture;
         private readonly Dictionary<string, Texture2D> placeholderTextures = new Dictionary<string, Texture2D>();
 
@@ -29,17 +40,21 @@ namespace MenuViewer.Overlay
         {
             if (pipeline != null)
             {
+                pipeline.CandidateMatchesUpdated -= HandleCandidateMatchesUpdated;
                 pipeline.StableMatchesUpdated -= HandleStableMatchesUpdated;
                 pipeline.RawLinesUpdated -= HandleRawLinesUpdated;
             }
 
             pipeline = detectionPipeline;
-            catalog = foodCatalog;
+            var pipelineCatalog = detectionPipeline != null ? detectionPipeline.Catalog : null;
+            catalog = foodCatalog != null ? foodCatalog : pipelineCatalog != null ? pipelineCatalog : DemoFoodCatalogFactory.CreateCatalog();
 
             if (pipeline != null)
             {
-                matches = pipeline.CurrentStableMatches;
+                stableMatches = pipeline.CurrentStableMatches;
+                candidateMatches = pipeline.CurrentCandidateMatches;
                 rawLines = pipeline.CurrentRawLines;
+                pipeline.CandidateMatchesUpdated += HandleCandidateMatchesUpdated;
                 pipeline.StableMatchesUpdated += HandleStableMatchesUpdated;
                 pipeline.RawLinesUpdated += HandleRawLinesUpdated;
             }
@@ -81,6 +96,7 @@ namespace MenuViewer.Overlay
         {
             if (pipeline != null)
             {
+                pipeline.CandidateMatchesUpdated -= HandleCandidateMatchesUpdated;
                 pipeline.StableMatchesUpdated -= HandleStableMatchesUpdated;
                 pipeline.RawLinesUpdated -= HandleRawLinesUpdated;
             }
@@ -100,25 +116,50 @@ namespace MenuViewer.Overlay
             DrawToggles();
             DrawRawOcrLines();
 
-            if (matches == null)
+            var displayMatches = BuildDisplayMatches();
+            DrawMatchOutlines(displayMatches);
+            DrawReadableCards(displayMatches);
+        }
+
+        private IReadOnlyList<FoodMatch> BuildDisplayMatches()
+        {
+            var displayMatches = new List<FoodMatch>();
+            var seen = new HashSet<string>();
+
+            AddMatches(stableMatches, displayMatches, seen);
+            AddMatches(candidateMatches, displayMatches, seen);
+            return displayMatches;
+        }
+
+        private static void AddMatches(IReadOnlyList<FoodMatch> source, List<FoodMatch> destination, HashSet<string> seen)
+        {
+            if (source == null)
             {
                 return;
             }
 
-            foreach (var match in matches)
+            foreach (var match in source)
             {
-                DrawMatch(match);
+                if (string.IsNullOrWhiteSpace(match.itemId) || seen.Contains(match.itemId))
+                {
+                    continue;
+                }
+
+                destination.Add(match);
+                seen.Add(match.itemId);
             }
         }
 
         private void DrawToggles()
         {
-            GUILayout.BeginArea(new Rect(12f, 12f, 320f, ShowDebugBoxes ? 244f : 160f), panelStyle);
-            GUILayout.Label("AR Menu Viewer");
-            ShowCalories = GUILayout.Toggle(ShowCalories, "Calories");
-            ShowAllergies = GUILayout.Toggle(ShowAllergies, "Allergy alerts");
-            HighlightVegetarianVegan = GUILayout.Toggle(HighlightVegetarianVegan, "Diet highlights");
-            ShowDebugBoxes = GUILayout.Toggle(ShowDebugBoxes, "OCR boxes");
+            var panelHeight = ShowDebugBoxes ? 270f : 220f;
+            var panelX = Mathf.Max(ScreenMargin, Screen.width - StatusPanelWidth - ScreenMargin);
+            GUILayout.BeginArea(new Rect(panelX, ScreenMargin, StatusPanelWidth, panelHeight), panelStyle);
+            GUILayout.Label("AR Menu Viewer", panelTitleStyle);
+            ShowCalories = GUILayout.Toggle(ShowCalories, "Calories", panelToggleStyle);
+            ShowAllergies = GUILayout.Toggle(ShowAllergies, "Allergy alerts", panelToggleStyle);
+            HighlightVegetarianVegan = GUILayout.Toggle(HighlightVegetarianVegan, "Diet highlights", panelToggleStyle);
+            ShowDebugBoxes = GUILayout.Toggle(ShowDebugBoxes, "OCR boxes", panelToggleStyle);
             DrawOcrStatus();
             GUILayout.EndArea();
         }
@@ -127,34 +168,34 @@ namespace MenuViewer.Overlay
         {
             if (pipeline == null)
             {
-                GUILayout.Label("OCR: waiting for pipeline", smallTextStyle);
+                GUILayout.Label("OCR: waiting for pipeline", panelTextStyle);
                 return;
             }
 
             var status = pipeline.CurrentOcrStatus;
             var lineCount = rawLines?.Count ?? 0;
-            var matchCount = matches?.Count ?? 0;
-            GUILayout.Label($"OCR lines {lineCount} | dishes {matchCount} | frame {status.frameId}", smallTextStyle);
-
-            if (status.attemptCount > 1 || status.rotationDegrees != 0)
-            {
-                GUILayout.Label($"rotation {status.rotationDegrees} | attempts {status.attemptCount}", smallTextStyle);
-            }
+            var knownCount = candidateMatches?.Count ?? 0;
+            var stableCount = stableMatches?.Count ?? 0;
+            var activeCatalog = catalog != null ? catalog : pipeline.Catalog;
+            var catalogCount = activeCatalog?.Items?.Count ?? 0;
+            GUILayout.Label($"OCR {lineCount} | known {knownCount} | pinned {stableCount} | catalog {catalogCount}", panelTextStyle);
+            GUILayout.Label($"frame {status.frameId} | rotation {status.rotationDegrees} | attempts {status.attemptCount}", panelTextStyle);
 
             if (status.HasError)
             {
-                GUILayout.Label(status.errorMessage, smallTextStyle);
+                GUILayout.Label(status.errorMessage, panelTextStyle);
             }
 
-            if (!ShowDebugBoxes || rawLines == null)
+            if (rawLines == null || rawLines.Count == 0)
             {
+                GUILayout.Label("raw: no text yet", panelTextStyle);
                 return;
             }
 
             var limit = Mathf.Min(4, rawLines.Count);
             for (var index = 0; index < limit; index++)
             {
-                GUILayout.Label(Trim(rawLines[index].text, 34), smallTextStyle);
+                GUILayout.Label("raw: " + Trim(rawLines[index].text, 34), panelTextStyle);
             }
         }
 
@@ -171,25 +212,121 @@ namespace MenuViewer.Overlay
             }
         }
 
-        private void DrawMatch(FoodMatch match)
+        private void DrawMatchOutlines(IReadOnlyList<FoodMatch> displayMatches)
         {
-            var sourceRect = NormalizedToScreenRect(match.normalizedRect);
-            var alpha = Mathf.Clamp01(match.visibleAlpha <= 0f ? 1f : match.visibleAlpha);
-
-            if (ShowDebugBoxes)
+            if (displayMatches == null)
             {
-                DrawOutline(sourceRect, new Color(1f, 0.9f, 0.1f, alpha), 2f);
+                return;
             }
 
-            var badgeRect = new Rect(
-                Mathf.Min(Screen.width - 230f, sourceRect.xMax + 12f),
-                Mathf.Clamp(sourceRect.y - 14f, 12f, Screen.height - 110f),
-                220f,
-                92f);
+            foreach (var match in displayMatches)
+            {
+                var sourceRect = NormalizedToScreenRect(match.normalizedRect);
+                var alpha = Mathf.Clamp01(match.visibleAlpha <= 0f ? 1f : match.visibleAlpha);
+                DrawOutline(sourceRect, new Color(1f, 0.9f, 0.1f, alpha), ShowDebugBoxes ? 2.5f : 1.5f);
+            }
+        }
+
+        private void DrawReadableCards(IReadOnlyList<FoodMatch> displayMatches)
+        {
+            if (displayMatches == null || displayMatches.Count == 0)
+            {
+                DrawNoMatchHint();
+                return;
+            }
+
+            var count = Mathf.Min(3, displayMatches.Count);
+            var occupiedCards = new List<Rect>();
+
+            for (var index = 0; index < count; index++)
+            {
+                var cardRect = ResolveCardRect(displayMatches[index], occupiedCards);
+                occupiedCards.Add(cardRect);
+                DrawConnector(displayMatches[index], cardRect);
+                DrawMatchCard(displayMatches[index], cardRect);
+            }
+        }
+
+        private Rect ResolveCardRect(FoodMatch match, IReadOnlyList<Rect> occupiedCards)
+        {
+            var sourceRect = NormalizedToScreenRect(match.normalizedRect);
+            var width = Mathf.Min(CardWidthLimit, Screen.width - ScreenMargin * 2f);
+            var x = Mathf.Clamp(sourceRect.center.x - width * 0.5f, ScreenMargin, Screen.width - width - ScreenMargin);
+            var y = sourceRect.yMax + CardAnchorGap;
+
+            if (y + CardHeight > Screen.height - ScreenMargin)
+            {
+                y = sourceRect.y - CardHeight - CardAnchorGap;
+            }
+
+            var rect = new Rect(x, Mathf.Clamp(y, ScreenMargin, Screen.height - CardHeight - ScreenMargin), width, CardHeight);
+            for (var attempt = 0; attempt < 4 && IntersectsAny(rect, occupiedCards); attempt++)
+            {
+                var nextY = rect.yMax + CardGap;
+                if (nextY + CardHeight > Screen.height - ScreenMargin)
+                {
+                    nextY = sourceRect.y - CardHeight - CardAnchorGap - attempt * (CardHeight + CardGap);
+                }
+
+                rect.y = Mathf.Clamp(nextY, ScreenMargin, Screen.height - CardHeight - ScreenMargin);
+            }
+
+            return rect;
+        }
+
+        private static bool IntersectsAny(Rect rect, IReadOnlyList<Rect> others)
+        {
+            if (others == null)
+            {
+                return false;
+            }
+
+            foreach (var other in others)
+            {
+                if (rect.Overlaps(other))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void DrawConnector(FoodMatch match, Rect cardRect)
+        {
+            var sourceRect = NormalizedToScreenRect(match.normalizedRect);
+            if (sourceRect.yMax > cardRect.y)
+            {
+                return;
+            }
+
+            var alpha = Mathf.Clamp01(match.visibleAlpha <= 0f ? 1f : match.visibleAlpha);
+            var x = Mathf.Clamp(sourceRect.center.x, cardRect.x + 12f, cardRect.xMax - 12f);
+            var previousColor = GUI.color;
+            GUI.color = new Color(1f, 0.9f, 0.1f, 0.7f * alpha);
+            GUI.DrawTexture(new Rect(x - 1f, sourceRect.yMax, 2f, Mathf.Max(0f, cardRect.y - sourceRect.yMax)), pixelTexture);
+            GUI.color = previousColor;
+        }
+
+        private void DrawNoMatchHint()
+        {
+            if (!ShowDebugBoxes || rawLines == null || rawLines.Count == 0)
+            {
+                return;
+            }
+
+            var width = Mathf.Min(CardWidthLimit, Screen.width - 24f);
+            var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - 72f, width, 52f);
+            DrawFadedBox(rect, "OCR sees text, but no demo catalog dish matched yet.", 0.85f, new Color(0.08f, 0.08f, 0.08f, 0.9f), badgeStyle);
+        }
+
+        private void DrawMatchCard(FoodMatch match, Rect cardRect)
+        {
+            var alpha = Mathf.Clamp01(match.visibleAlpha <= 0f ? 1f : match.visibleAlpha);
 
             if (catalog == null || !catalog.TryGetItem(match.itemId, out var item))
             {
-                DrawFadedBox(badgeRect, FormatBadgeText(match), alpha, GetBadgeColor(match), badgeStyle);
+                DrawFadedBox(cardRect, FormatBadgeText(match), alpha, GetBadgeColor(match), badgeStyle);
                 return;
             }
 
@@ -197,31 +334,37 @@ namespace MenuViewer.Overlay
             var previousGuiColor = GUI.color;
             GUI.backgroundColor = WithAlpha(GetBadgeColor(match), 0.94f * alpha);
             GUI.color = new Color(1f, 1f, 1f, alpha);
-            GUI.Box(badgeRect, GUIContent.none, badgeStyle);
+            GUI.Box(cardRect, GUIContent.none, badgeStyle);
 
-            var thumbnailRect = new Rect(badgeRect.x + 10f, badgeRect.y + 12f, 34f, 34f);
+            var thumbnailRect = new Rect(cardRect.x + 12f, cardRect.y + 14f, 42f, 42f);
             GUI.DrawTexture(thumbnailRect, GetPlaceholderTexture(item), ScaleMode.StretchToFill);
-            GUI.Label(new Rect(badgeRect.x + 52f, badgeRect.y + 8f, badgeRect.width - 62f, 24f), item.DisplayName, badgeTitleStyle);
+            GUI.Label(new Rect(cardRect.x + 66f, cardRect.y + 10f, cardRect.width - 78f, 28f), item.DisplayName, badgeTitleStyle);
 
-            var y = badgeRect.y + 34f;
+            var y = cardRect.y + 40f;
             if (ShowCalories && item.CaloriesKcal > 0)
             {
-                GUI.Label(new Rect(badgeRect.x + 52f, y, 150f, 18f), item.CaloriesKcal + " kcal", smallTextStyle);
+                GUI.Label(new Rect(cardRect.x + 66f, y, 170f, 20f), item.CaloriesKcal + " kcal", smallTextStyle);
                 y += 18f;
             }
 
             if (HighlightVegetarianVegan && item.DietTags.Length > 0)
             {
-                GUI.Label(new Rect(badgeRect.x + 52f, y, 150f, 18f), string.Join(", ", item.DietTags), smallTextStyle);
+                GUI.Label(new Rect(cardRect.x + 66f, y, cardRect.width - 78f, 20f), string.Join(", ", item.DietTags), smallTextStyle);
             }
 
             if (ShowAllergies && item.Allergens.Length > 0)
             {
-                DrawAllergyChips(new Rect(badgeRect.x + 10f, badgeRect.yMax - 24f, badgeRect.width - 20f, 18f), item.Allergens, alpha);
+                DrawAllergyChips(new Rect(cardRect.x + 12f, cardRect.yMax - 28f, cardRect.width - 24f, 20f), item.Allergens, alpha);
             }
 
             GUI.backgroundColor = previousColor;
             GUI.color = previousGuiColor;
+
+            if (!match.isStable)
+            {
+                var pillRect = new Rect(cardRect.xMax - 82f, cardRect.y + 12f, 68f, 22f);
+                DrawFadedBox(pillRect, "MATCH", 0.78f, new Color(0.08f, 0.08f, 0.08f, 0.9f), chipStyle);
+            }
         }
 
         private void DrawFadedBox(Rect rect, string text, float alpha, Color backgroundColor, GUIStyle style)
@@ -289,7 +432,12 @@ namespace MenuViewer.Overlay
 
         private void HandleStableMatchesUpdated(IReadOnlyList<FoodMatch> stableMatches)
         {
-            matches = stableMatches;
+            this.stableMatches = stableMatches;
+        }
+
+        private void HandleCandidateMatchesUpdated(IReadOnlyList<FoodMatch> matches)
+        {
+            candidateMatches = matches;
         }
 
         private void HandleRawLinesUpdated(IReadOnlyList<MenuViewer.Ocr.RecognizedTextLine> recognizedLines)
@@ -315,7 +463,7 @@ namespace MenuViewer.Overlay
             badgeTitleStyle = new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleLeft,
-                fontSize = 16,
+                fontSize = 19,
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = Color.black }
             };
@@ -323,9 +471,38 @@ namespace MenuViewer.Overlay
             smallTextStyle = new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleLeft,
-                fontSize = 12,
-                wordWrap = false,
+                fontSize = 14,
+                wordWrap = true,
                 normal = { textColor = Color.black }
+            };
+
+            panelTextStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = 13,
+                wordWrap = true,
+                normal = { textColor = Color.white }
+            };
+
+            panelTitleStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = 14,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = Color.white }
+            };
+
+            panelToggleStyle = new GUIStyle(GUI.skin.toggle)
+            {
+                fontSize = 13,
+                normal = { textColor = Color.white },
+                onNormal = { textColor = Color.white },
+                hover = { textColor = Color.white },
+                onHover = { textColor = Color.white },
+                active = { textColor = Color.white },
+                onActive = { textColor = Color.white },
+                focused = { textColor = Color.white },
+                onFocused = { textColor = Color.white }
             };
 
             chipStyle = new GUIStyle(GUI.skin.box)

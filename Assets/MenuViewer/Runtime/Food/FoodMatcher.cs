@@ -107,7 +107,8 @@ namespace MenuViewer.Food
             }
 
             var overlap = TokenOverlap(lineTokens, aliasTokens);
-            return Mathf.Max(bestDistanceScore, overlap);
+            var fuzzyOverlap = FuzzyTokenOverlap(lineTokens, aliasTokens);
+            return Mathf.Max(bestDistanceScore, overlap, fuzzyOverlap);
         }
 
         private static bool ContainsWholePhrase(string normalizedLine, string normalizedAlias)
@@ -136,6 +137,28 @@ namespace MenuViewer.Food
             }
 
             return hits / (float)aliasTokens.Length;
+        }
+
+        private static float FuzzyTokenOverlap(string[] lineTokens, string[] aliasTokens)
+        {
+            if (lineTokens.Length == 0 || aliasTokens.Length == 0)
+            {
+                return 0f;
+            }
+
+            var total = 0f;
+            foreach (var aliasToken in aliasTokens)
+            {
+                var best = 0f;
+                foreach (var lineToken in lineTokens)
+                {
+                    best = Mathf.Max(best, NormalizedLevenshtein(lineToken, aliasToken));
+                }
+
+                total += best;
+            }
+
+            return total / aliasTokens.Length;
         }
 
         private static float NormalizedLevenshtein(string left, string right)

@@ -26,14 +26,14 @@ namespace MenuViewer.Food
                 FoodItemDefinition.Create(
                     "caesar_salad",
                     "Caesar Salad",
-                    new[] { "caesar salad", "chicken caesar salad" },
+                    new[] { "caesar salad", "chicken caesar salad", "ceasar salad", "caeser salad", "coesar salad" },
                     520,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg, AllergyTag.Fish },
                     new DietTag[0]),
                 FoodItemDefinition.Create(
                     "veggie_burger",
                     "Veggie Burger",
-                    new[] { "veggie burger", "vegetarian burger", "plant burger" },
+                    new[] { "veggie burger", "vegetarian burger", "plant burger", "veggle burger", "veggie bunger" },
                     640,
                     new[] { AllergyTag.Gluten, AllergyTag.Soy },
                     new[] { DietTag.Vegetarian }),
@@ -47,7 +47,7 @@ namespace MenuViewer.Food
                 FoodItemDefinition.Create(
                     "chicken_ramen",
                     "Chicken Ramen",
-                    new[] { "chicken ramen", "ramen chicken", "shoyu chicken ramen" },
+                    new[] { "chicken ramen", "ramen chicken", "shoyu chicken ramen", "chicken rarnen", "chicken rannen" },
                     720,
                     new[] { AllergyTag.Gluten, AllergyTag.Egg, AllergyTag.Soy },
                     new DietTag[0]),

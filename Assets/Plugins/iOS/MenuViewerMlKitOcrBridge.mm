@@ -40,6 +40,24 @@ static void MenuViewerDispatchJson(NSString *json)
     gMenuViewerOcrCallback(utf8);
 }
 
+static int MenuViewerRotationDegreesForOrientation(UIImageOrientation orientation)
+{
+    switch (orientation)
+    {
+        case UIImageOrientationRight:
+        case UIImageOrientationRightMirrored:
+            return 90;
+        case UIImageOrientationDown:
+        case UIImageOrientationDownMirrored:
+            return 180;
+        case UIImageOrientationLeft:
+        case UIImageOrientationLeftMirrored:
+            return 270;
+        default:
+            return 0;
+    }
+}
+
 static UIImageOrientation MenuViewerOrientationFromRotation(int rotationDegrees)
 {
     switch (((rotationDegrees % 360) + 360) % 360)
@@ -55,7 +73,7 @@ static UIImageOrientation MenuViewerOrientationFromRotation(int rotationDegrees)
     }
 }
 
-static UIImage *MenuViewerImageFromRgbaData(NSData *rgbaData, int width, int height, int rotationDegrees)
+static UIImage *MenuViewerImageFromRgbaData(NSData *rgbaData, int width, int height, UIImageOrientation orientation)
 {
     if (rgbaData == nil || width <= 0 || height <= 0)
     {
@@ -92,48 +110,40 @@ static UIImage *MenuViewerImageFromRgbaData(NSData *rgbaData, int width, int hei
         return nil;
     }
 
-    UIImage *image = [UIImage imageWithCGImage:imageRef scale:1.0 orientation:MenuViewerOrientationFromRotation(rotationDegrees)];
+    UIImage *image = [UIImage imageWithCGImage:imageRef scale:1.0 orientation:orientation];
     CGImageRelease(imageRef);
     return image;
 }
 
-static void MenuViewerAppendRotation(NSMutableArray<NSNumber *> *rotations, int rotationDegrees)
+// Tries 4 rotations × 2 mirror states. ARFoundation's CPU image axis convention
+// can require either a plain rotation OR a mirrored rotation to produce upright
+// text — pure rotations alone cannot recover a flipped buffer.
+static NSArray<NSNumber *> *MenuViewerOrientationAttempts(int preferredRotationDegrees)
 {
-    int normalized = ((rotationDegrees % 360) + 360) % 360;
-    for (NSNumber *existing in rotations)
+    UIImageOrientation preferred = MenuViewerOrientationFromRotation(preferredRotationDegrees);
+    NSArray<NSNumber *> *all = @[
+        @(preferred),
+        @(UIImageOrientationRight),
+        @(UIImageOrientationUp),
+        @(UIImageOrientationLeft),
+        @(UIImageOrientationDown),
+        @(UIImageOrientationRightMirrored),
+        @(UIImageOrientationUpMirrored),
+        @(UIImageOrientationLeftMirrored),
+        @(UIImageOrientationDownMirrored),
+    ];
+    NSMutableArray<NSNumber *> *deduped = [NSMutableArray arrayWithCapacity:all.count];
+    NSMutableSet<NSNumber *> *seen = [NSMutableSet set];
+    for (NSNumber *value in all)
     {
-        if (existing.intValue == normalized)
-        {
-            return;
-        }
+        if ([seen containsObject:value]) continue;
+        [seen addObject:value];
+        [deduped addObject:value];
     }
-
-    [rotations addObject:@(normalized)];
-}
-
-static NSArray<NSNumber *> *MenuViewerRotationAttempts(int preferredRotationDegrees)
-{
-    NSMutableArray<NSNumber *> *rotations = [NSMutableArray arrayWithCapacity:4];
-    MenuViewerAppendRotation(rotations, preferredRotationDegrees);
-    MenuViewerAppendRotation(rotations, 0);
-    MenuViewerAppendRotation(rotations, 90);
-    MenuViewerAppendRotation(rotations, 270);
-    MenuViewerAppendRotation(rotations, 180);
-    return rotations;
+    return deduped;
 }
 
 #if MENU_VIEWER_HAS_MLKIT
-static NSInteger MenuViewerLineCount(MLKText *text)
-{
-    NSInteger count = 0;
-    for (MLKTextBlock *block in text.blocks)
-    {
-        count += block.lines.count;
-    }
-
-    return count;
-}
-
 static MLKTextRecognizer *MenuViewerTextRecognizer(void)
 {
     static MLKTextRecognizer *recognizer = nil;
@@ -143,6 +153,51 @@ static MLKTextRecognizer *MenuViewerTextRecognizer(void)
     });
 
     return recognizer;
+}
+
+static int MenuViewerAlphaCount(NSString *text)
+{
+    int count = 0;
+    for (NSUInteger i = 0; i < text.length; i++)
+    {
+        if (isalpha([text characterAtIndex:i])) count++;
+    }
+    return count;
+}
+
+// MLKit's iOS API does not expose per-element confidence, so we approximate
+// from the recognized text itself: long, mostly-alphabetic lines are more
+// likely to be real words.
+static float MenuViewerLineConfidence(MLKTextLine *line)
+{
+    NSString *text = line.text;
+    if (text.length == 0) return 0.0f;
+    int alphaCount = MenuViewerAlphaCount(text);
+    if (alphaCount == 0) return 0.0f;
+    float alphaRatio = (float)alphaCount / (float)text.length;
+    float lengthScore = MIN(1.0f, (float)text.length / 20.0f);
+    return alphaRatio * 0.6f + lengthScore * 0.4f;
+}
+
+// Score rewards multi-line substantive results. Tiny fragments ("A", "il")
+// contribute 0; one long garbage line can't beat three real menu lines.
+static int MenuViewerScoreResult(MLKText *result)
+{
+    if (result == nil) return 0;
+    int perLineSum = 0;
+    int substantialLines = 0;
+    for (MLKTextBlock *block in result.blocks)
+    {
+        for (MLKTextLine *line in block.lines)
+        {
+            int alphaCount = MenuViewerAlphaCount(line.text);
+            if (alphaCount < 3) continue;
+            substantialLines++;
+            float conf = MenuViewerLineConfidence(line);
+            perLineSum += (int)((float)alphaCount * conf * 100.0f);
+        }
+    }
+    return perLineSum * MAX(1, substantialLines);
 }
 
 static NSString *MenuViewerJsonForResult(
@@ -176,6 +231,7 @@ static NSString *MenuViewerJsonForResult(
                 CGFloat y = MAX(0.0, MIN(1.0, frame.origin.y / (CGFloat)height));
                 CGFloat w = MAX(0.0, MIN(1.0, frame.size.width / (CGFloat)width));
                 CGFloat h = MAX(0.0, MIN(1.0, frame.size.height / (CGFloat)height));
+                float c = MenuViewerLineConfidence(line);
 
                 if (!first)
                 {
@@ -183,8 +239,9 @@ static NSString *MenuViewerJsonForResult(
                 }
 
                 first = NO;
-                [json appendFormat:@"{\"text\":\"%@\",\"confidence\":1.0,\"x\":%.5f,\"y\":%.5f,\"width\":%.5f,\"height\":%.5f}",
+                [json appendFormat:@"{\"text\":\"%@\",\"confidence\":%.4f,\"x\":%.5f,\"y\":%.5f,\"width\":%.5f,\"height\":%.5f}",
                     MenuViewerEscapeJson(line.text),
+                    c,
                     x,
                     y,
                     w,
@@ -197,26 +254,58 @@ static NSString *MenuViewerJsonForResult(
     return json;
 }
 
-static void MenuViewerRecognizeAttempt(
-    NSData *rgbaData,
-    int width,
-    int height,
-    int frameId,
-    double timestamp,
-    NSArray<NSNumber *> *rotationAttempts,
-    NSUInteger attemptIndex)
+@interface MenuViewerOcrCtx : NSObject
+@property (nonatomic) int frameId;
+@property (nonatomic) double timestamp;
+@property (nonatomic, strong) NSData *rgbaData;
+@property (nonatomic) int width;
+@property (nonatomic) int height;
+@property (nonatomic, strong) NSArray<NSNumber *> *orientationAttempts;
+@property (nonatomic) int bestScore;
+@property (nonatomic, strong) NSString *bestJson;
+@property (nonatomic) int bestRotationDegrees;
+@end
+@implementation MenuViewerOcrCtx
+@end
+
+// Once we see a clearly-good result, skip remaining orientations to save CPU.
+// A 3-line menu like "Veggie Burger / Chicken Ramen / Caesar Salad" scores
+// ≈ 8000+; 3 lines of mid-length OCR garbage tops out around 5000.
+static const int kMenuViewerStrongScore = 6000;
+
+static void MenuViewerRecognizeNext(MenuViewerOcrCtx *ctx, NSUInteger attemptIndex);
+
+static void MenuViewerFinalizeBest(MenuViewerOcrCtx *ctx)
 {
-    int rotationDegrees = rotationAttempts[attemptIndex].intValue;
-    UIImage *image = MenuViewerImageFromRgbaData(rgbaData, width, height, rotationDegrees);
+    NSString *json = ctx.bestJson;
+    if (json == nil)
+    {
+        json = [NSString stringWithFormat:
+            @"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":%lu,\"errorMessage\":\"No text recognized\",\"lines\":[]}",
+            ctx.frameId,
+            ctx.timestamp,
+            ctx.bestRotationDegrees,
+            (unsigned long)ctx.orientationAttempts.count];
+    }
+    dispatch_async(dispatch_get_main_queue(), ^{
+        MenuViewerDispatchJson(json);
+    });
+}
+
+static void MenuViewerRecognizeNext(MenuViewerOcrCtx *ctx, NSUInteger attemptIndex)
+{
+    if (attemptIndex >= ctx.orientationAttempts.count)
+    {
+        MenuViewerFinalizeBest(ctx);
+        return;
+    }
+
+    UIImageOrientation orientation = (UIImageOrientation)ctx.orientationAttempts[attemptIndex].intValue;
+    int rotationDegrees = MenuViewerRotationDegreesForOrientation(orientation);
+    UIImage *image = MenuViewerImageFromRgbaData(ctx.rgbaData, ctx.width, ctx.height, orientation);
     if (image == nil)
     {
-        NSString *json = [NSString stringWithFormat:
-            @"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":%lu,\"errorMessage\":\"Could not create image\",\"lines\":[]}",
-            frameId,
-            timestamp,
-            rotationDegrees,
-            (unsigned long)(attemptIndex + 1)];
-        MenuViewerDispatchJson(json);
+        MenuViewerRecognizeNext(ctx, attemptIndex + 1);
         return;
     }
 
@@ -224,28 +313,29 @@ static void MenuViewerRecognizeAttempt(
     visionImage.orientation = image.imageOrientation;
 
     [MenuViewerTextRecognizer() processImage:visionImage completion:^(MLKText * _Nullable result, NSError * _Nullable error) {
-        BOOL shouldRetry = (error != nil || result == nil || MenuViewerLineCount(result) == 0)
-            && attemptIndex + 1 < rotationAttempts.count;
-
-        if (shouldRetry)
+        int score = MenuViewerScoreResult(result);
+        if (score > ctx.bestScore)
         {
-            MenuViewerRecognizeAttempt(rgbaData, width, height, frameId, timestamp, rotationAttempts, attemptIndex + 1);
+            ctx.bestScore = score;
+            ctx.bestRotationDegrees = rotationDegrees;
+            ctx.bestJson = MenuViewerJsonForResult(
+                result,
+                error,
+                ctx.width,
+                ctx.height,
+                ctx.frameId,
+                ctx.timestamp,
+                rotationDegrees,
+                (int)(attemptIndex + 1));
+        }
+
+        if (ctx.bestScore >= kMenuViewerStrongScore)
+        {
+            MenuViewerFinalizeBest(ctx);
             return;
         }
 
-        NSString *json = MenuViewerJsonForResult(
-            result,
-            error,
-            width,
-            height,
-            frameId,
-            timestamp,
-            rotationDegrees,
-            (int)(attemptIndex + 1));
-
-        dispatch_async(dispatch_get_main_queue(), ^{
-            MenuViewerDispatchJson(json);
-        });
+        MenuViewerRecognizeNext(ctx, attemptIndex + 1);
     }];
 }
 #endif
@@ -267,7 +357,17 @@ extern "C"
         }
 
         NSData *rgbaData = [NSData dataWithBytes:rgba length:(NSUInteger)width * (NSUInteger)height * 4];
-        MenuViewerRecognizeAttempt(rgbaData, width, height, frameId, timestamp, MenuViewerRotationAttempts(rotationDegrees), 0);
+
+        MenuViewerOcrCtx *ctx = [[MenuViewerOcrCtx alloc] init];
+        ctx.frameId = frameId;
+        ctx.timestamp = timestamp;
+        ctx.rgbaData = rgbaData;
+        ctx.width = width;
+        ctx.height = height;
+        ctx.orientationAttempts = MenuViewerOrientationAttempts(rotationDegrees);
+        ctx.bestScore = 0;
+        ctx.bestRotationDegrees = rotationDegrees;
+        MenuViewerRecognizeNext(ctx, 0);
 #else
         MenuViewerDispatchJson([NSString stringWithFormat:@"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":1,\"errorMessage\":\"ML Kit is not linked\",\"lines\":[]}", frameId, timestamp, rotationDegrees]);
 #endif

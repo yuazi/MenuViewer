@@ -86,6 +86,25 @@ namespace MenuViewer.Tests.EditMode
         }
 
         [Test]
+        public void Match_FindsPhoneOcrVariantFoodNames()
+        {
+            var matcher = new FoodMatcher();
+            var catalog = DemoFoodCatalogFactory.CreateCatalog();
+            var lines = new[]
+            {
+                new RecognizedTextLine("Veggle Burger", 1f, new Rect(0.1f, 0.1f, 0.4f, 0.1f), 0.1, 1),
+                new RecognizedTextLine("Chlcken Rarnen", 1f, new Rect(0.1f, 0.2f, 0.4f, 0.1f), 0.1, 1),
+                new RecognizedTextLine("Coeasar Salad", 1f, new Rect(0.1f, 0.3f, 0.4f, 0.1f), 0.1, 1)
+            };
+
+            var matches = matcher.Match(lines, catalog);
+
+            Assert.IsTrue(matches.Any(match => match.itemId == "veggie_burger"));
+            Assert.IsTrue(matches.Any(match => match.itemId == "chicken_ramen"));
+            Assert.IsTrue(matches.Any(match => match.itemId == "caesar_salad"));
+        }
+
+        [Test]
         public void Match_ReturnsNoMatchForUnknownDish()
         {
             var matcher = new FoodMatcher();

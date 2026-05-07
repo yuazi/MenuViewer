@@ -29,6 +29,8 @@ namespace MenuViewer.Tests.PlayMode
 
             fakeOcr.Emit(lines);
             yield return null;
+            Assert.AreEqual(1, pipeline.CurrentCandidateMatches.Count);
+            Assert.AreEqual("caesar_salad", pipeline.CurrentCandidateMatches[0].itemId);
             Assert.AreEqual(0, pipeline.CurrentStableMatches.Count);
 
             fakeOcr.Emit(new[]
@@ -60,6 +62,7 @@ namespace MenuViewer.Tests.PlayMode
 
             Assert.AreEqual(1, pipeline.CurrentRawLines.Count);
             Assert.AreEqual("Sparkling Water 4.50", pipeline.CurrentRawLines[0].text);
+            Assert.AreEqual(0, pipeline.CurrentCandidateMatches.Count);
             Assert.AreEqual(0, pipeline.CurrentStableMatches.Count);
 
             UnityEngine.Object.Destroy(services);
