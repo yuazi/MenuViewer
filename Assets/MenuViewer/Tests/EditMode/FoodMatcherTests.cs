@@ -118,5 +118,30 @@ namespace MenuViewer.Tests.EditMode
 
             Assert.IsFalse(matches.Any());
         }
+
+        [Test]
+        public void TryMatchOne_FindsBelowDefaultThresholdWhenLowered()
+        {
+            var catalog = DemoFoodCatalogFactory.CreateCatalog();
+            var line = new RecognizedTextLine("caes sal", 1f, new Rect(0.1f, 0.1f, 0.4f, 0.1f), 0.1, 1);
+
+            var defaultThresholdHit = FoodMatcher.TryMatchOne(line, catalog, FoodMatcher.DefaultMatchThreshold, out _);
+            var lowThresholdHit = FoodMatcher.TryMatchOne(line, catalog, 0.55f, out var match);
+
+            Assert.IsFalse(defaultThresholdHit, "Severely garbled OCR should not match at the default threshold");
+            Assert.IsTrue(lowThresholdHit, "A 0.55 threshold should still surface a best-guess");
+            Assert.AreEqual("caesar_salad", match.itemId);
+        }
+
+        [Test]
+        public void TryMatchOne_ReturnsFalseForGarbageWithNoCandidate()
+        {
+            var catalog = DemoFoodCatalogFactory.CreateCatalog();
+            var line = new RecognizedTextLine("xyzqwerty", 1f, new Rect(0.1f, 0.1f, 0.4f, 0.1f), 0.1, 1);
+
+            var hit = FoodMatcher.TryMatchOne(line, catalog, 0.55f, out _);
+
+            Assert.IsFalse(hit);
+        }
     }
 }

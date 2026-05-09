@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using MenuViewer.Food;
@@ -16,10 +17,12 @@ namespace MenuViewer.Overlay
 
         [SerializeField] private MenuDetectionPipeline pipeline;
         [SerializeField] private FoodCatalog catalog;
+        [SerializeField] private MenuTapSelectionController tapController;
 
         private IReadOnlyList<FoodMatch> stableMatches = new List<FoodMatch>();
         private IReadOnlyList<FoodMatch> candidateMatches = new List<FoodMatch>();
         private IReadOnlyList<MenuViewer.Ocr.RecognizedTextLine> rawLines = new List<MenuViewer.Ocr.RecognizedTextLine>();
+        private MenuTapSelectionController.TapSelection? currentSelection;
         private GUIStyle badgeStyle;
         private GUIStyle badgeTitleStyle;
         private GUIStyle chipStyle;
@@ -36,13 +39,18 @@ namespace MenuViewer.Overlay
         public bool HighlightVegetarianVegan { get; set; } = true;
         public bool ShowDebugBoxes { get; set; }
 
-        public void Configure(MenuDetectionPipeline detectionPipeline, FoodCatalog foodCatalog)
+        public void Configure(MenuDetectionPipeline detectionPipeline, FoodCatalog foodCatalog, MenuTapSelectionController tapSelectionController = null)
         {
             if (pipeline != null)
             {
                 pipeline.CandidateMatchesUpdated -= HandleCandidateMatchesUpdated;
                 pipeline.StableMatchesUpdated -= HandleStableMatchesUpdated;
                 pipeline.RawLinesUpdated -= HandleRawLinesUpdated;
+            }
+
+            if (tapController != null)
+            {
+                tapController.SelectionChanged -= HandleSelectionChanged;
             }
 
             pipeline = detectionPipeline;
@@ -57,6 +65,17 @@ namespace MenuViewer.Overlay
                 pipeline.CandidateMatchesUpdated += HandleCandidateMatchesUpdated;
                 pipeline.StableMatchesUpdated += HandleStableMatchesUpdated;
                 pipeline.RawLinesUpdated += HandleRawLinesUpdated;
+            }
+
+            tapController = tapSelectionController;
+            if (tapController != null)
+            {
+                currentSelection = tapController.Current;
+                tapController.SelectionChanged += HandleSelectionChanged;
+            }
+            else
+            {
+                currentSelection = null;
             }
         }
 
@@ -101,6 +120,11 @@ namespace MenuViewer.Overlay
                 pipeline.RawLinesUpdated -= HandleRawLinesUpdated;
             }
 
+            if (tapController != null)
+            {
+                tapController.SelectionChanged -= HandleSelectionChanged;
+            }
+
             foreach (var texture in placeholderTextures.Values)
             {
                 if (texture != null)
@@ -114,40 +138,9 @@ namespace MenuViewer.Overlay
         {
             EnsureStyles();
             DrawToggles();
-            DrawRawOcrLines();
-
-            var displayMatches = BuildDisplayMatches();
-            DrawMatchOutlines(displayMatches);
-            DrawReadableCards(displayMatches);
-        }
-
-        private IReadOnlyList<FoodMatch> BuildDisplayMatches()
-        {
-            var displayMatches = new List<FoodMatch>();
-            var seen = new HashSet<string>();
-
-            AddMatches(stableMatches, displayMatches, seen);
-            AddMatches(candidateMatches, displayMatches, seen);
-            return displayMatches;
-        }
-
-        private static void AddMatches(IReadOnlyList<FoodMatch> source, List<FoodMatch> destination, HashSet<string> seen)
-        {
-            if (source == null)
-            {
-                return;
-            }
-
-            foreach (var match in source)
-            {
-                if (string.IsNullOrWhiteSpace(match.itemId) || seen.Contains(match.itemId))
-                {
-                    continue;
-                }
-
-                destination.Add(match);
-                seen.Add(match.itemId);
-            }
+            DrawTappableHints();
+            DrawSelectionCard();
+            DrawTapPrompt();
         }
 
         private void DrawToggles()
@@ -199,52 +192,76 @@ namespace MenuViewer.Overlay
             }
         }
 
-        private void DrawRawOcrLines()
+        private void DrawTappableHints()
         {
-            if (!ShowDebugBoxes || rawLines == null)
+            if (rawLines == null)
             {
                 return;
             }
 
+            var color = ShowDebugBoxes ? new Color(0.35f, 0.8f, 1f, 0.8f) : new Color(0.85f, 0.85f, 1f, 0.35f);
+            var thickness = ShowDebugBoxes ? 1.5f : 1f;
             foreach (var line in rawLines)
             {
-                DrawOutline(NormalizedToScreenRect(line.normalizedRect), new Color(0.35f, 0.8f, 1f, 0.8f), 1.5f);
+                DrawOutline(NormalizedToScreenRect(line.normalizedRect), color, thickness);
             }
         }
 
-        private void DrawMatchOutlines(IReadOnlyList<FoodMatch> displayMatches)
+        private void DrawSelectionCard()
         {
-            if (displayMatches == null)
+            if (!currentSelection.HasValue)
             {
                 return;
             }
 
-            foreach (var match in displayMatches)
+            var selection = currentSelection.Value;
+            var sourceRect = NormalizedToScreenRect(selection.match.normalizedRect);
+            DrawOutline(sourceRect, new Color(1f, 0.9f, 0.1f, 1f), 2.5f);
+
+            var cardRect = ResolveCardRect(selection.match, Array.Empty<Rect>());
+            DrawConnector(selection.match, cardRect);
+
+            if (selection.hasItem)
             {
-                var sourceRect = NormalizedToScreenRect(match.normalizedRect);
-                var alpha = Mathf.Clamp01(match.visibleAlpha <= 0f ? 1f : match.visibleAlpha);
-                DrawOutline(sourceRect, new Color(1f, 0.9f, 0.1f, alpha), ShowDebugBoxes ? 2.5f : 1.5f);
+                var displayMatch = selection.match;
+                displayMatch.isStable = true;
+                DrawMatchCard(displayMatch, cardRect);
+
+                if (selection.isLowConfidence)
+                {
+                    var pillRect = new Rect(cardRect.xMax - 116f, cardRect.y + 12f, 80f, 22f);
+                    DrawFadedBox(pillRect, "BEST GUESS", 0.85f, new Color(0.7f, 0.4f, 0.05f, 0.95f), chipStyle);
+                }
+            }
+            else
+            {
+                DrawNoInfoCard(cardRect, selection.match.sourceText);
+            }
+
+            var closeRect = new Rect(cardRect.xMax - 30f, cardRect.y + 6f, 24f, 24f);
+            if (GUI.Button(closeRect, "×", chipStyle) && tapController != null)
+            {
+                tapController.Clear();
             }
         }
 
-        private void DrawReadableCards(IReadOnlyList<FoodMatch> displayMatches)
+        private void DrawNoInfoCard(Rect cardRect, string sourceText)
         {
-            if (displayMatches == null || displayMatches.Count == 0)
+            DrawFadedBox(cardRect, string.Empty, 1f, new Color(0.18f, 0.18f, 0.18f, 0.94f), badgeStyle);
+            GUI.Label(new Rect(cardRect.x + 16f, cardRect.y + 12f, cardRect.width - 48f, 24f), Trim(sourceText, 48), panelTitleStyle);
+            GUI.Label(new Rect(cardRect.x + 16f, cardRect.y + 44f, cardRect.width - 32f, 24f), "No catalog info for this item.", panelTextStyle);
+        }
+
+        private void DrawTapPrompt()
+        {
+            if (currentSelection.HasValue || rawLines == null || rawLines.Count == 0)
             {
-                DrawNoMatchHint();
                 return;
             }
 
-            var count = Mathf.Min(3, displayMatches.Count);
-            var occupiedCards = new List<Rect>();
-
-            for (var index = 0; index < count; index++)
-            {
-                var cardRect = ResolveCardRect(displayMatches[index], occupiedCards);
-                occupiedCards.Add(cardRect);
-                DrawConnector(displayMatches[index], cardRect);
-                DrawMatchCard(displayMatches[index], cardRect);
-            }
+            var width = Mathf.Min(CardWidthLimit, Screen.width - 24f);
+            var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - 64f, width, 44f);
+            DrawFadedBox(rect, "Tap a menu item to see calories and info.", 0.85f, new Color(0.08f, 0.08f, 0.08f, 0.85f), badgeStyle);
         }
 
         private Rect ResolveCardRect(FoodMatch match, IReadOnlyList<Rect> occupiedCards)
@@ -306,18 +323,6 @@ namespace MenuViewer.Overlay
             GUI.color = new Color(1f, 0.9f, 0.1f, 0.7f * alpha);
             GUI.DrawTexture(new Rect(x - 1f, sourceRect.yMax, 2f, Mathf.Max(0f, cardRect.y - sourceRect.yMax)), pixelTexture);
             GUI.color = previousColor;
-        }
-
-        private void DrawNoMatchHint()
-        {
-            if (!ShowDebugBoxes || rawLines == null || rawLines.Count == 0)
-            {
-                return;
-            }
-
-            var width = Mathf.Min(CardWidthLimit, Screen.width - 24f);
-            var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - 72f, width, 52f);
-            DrawFadedBox(rect, "OCR sees text, but no demo catalog dish matched yet.", 0.85f, new Color(0.08f, 0.08f, 0.08f, 0.9f), badgeStyle);
         }
 
         private void DrawMatchCard(FoodMatch match, Rect cardRect)
@@ -443,6 +448,11 @@ namespace MenuViewer.Overlay
         private void HandleRawLinesUpdated(IReadOnlyList<MenuViewer.Ocr.RecognizedTextLine> recognizedLines)
         {
             rawLines = recognizedLines;
+        }
+
+        private void HandleSelectionChanged(MenuTapSelectionController.TapSelection? selection)
+        {
+            currentSelection = selection;
         }
 
         private void EnsureStyles()

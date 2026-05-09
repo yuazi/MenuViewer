@@ -60,8 +60,11 @@ namespace MenuViewer.Bootstrap
 
             pipeline.Configure(ocrService, catalog);
 
+            var tapController = servicesObject.AddComponent<MenuTapSelectionController>();
+            tapController.Configure(pipeline, catalog);
+
             var overlay = servicesObject.AddComponent<MenuOverlayController>();
-            overlay.Configure(pipeline, catalog);
+            overlay.Configure(pipeline, catalog, tapController);
 
             var anchorPresenter = servicesObject.AddComponent<ArFoodAnchorPresenter>();
             anchorPresenter.Configure(pipeline, catalog, raycastManager, camera);

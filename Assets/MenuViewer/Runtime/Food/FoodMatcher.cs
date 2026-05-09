@@ -67,6 +67,54 @@ namespace MenuViewer.Food
             return matches;
         }
 
+        public static bool TryMatchOne(RecognizedTextLine line, FoodCatalog catalog, float threshold, out FoodMatch match)
+        {
+            match = default;
+            if (catalog == null)
+            {
+                return false;
+            }
+
+            var normalizedLine = FoodTextNormalizer.Normalize(line.text);
+            if (normalizedLine.Length == 0)
+            {
+                return false;
+            }
+
+            FoodItemDefinition bestItem = null;
+            var bestScore = 0f;
+
+            foreach (var item in catalog.Items)
+            {
+                if (item == null)
+                {
+                    continue;
+                }
+
+                var score = ScoreItem(normalizedLine, item);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestItem = item;
+                }
+            }
+
+            if (bestItem == null || bestScore < Mathf.Clamp01(threshold))
+            {
+                return false;
+            }
+
+            match = new FoodMatch(
+                bestItem.Id,
+                bestItem.DisplayName,
+                line.text,
+                bestScore,
+                line.normalizedRect,
+                line.timestamp,
+                line.frameId);
+            return true;
+        }
+
         private static float ScoreItem(string normalizedLine, FoodItemDefinition item)
         {
             var best = 0f;
