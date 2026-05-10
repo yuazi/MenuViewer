@@ -101,7 +101,7 @@ namespace MenuViewer.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator ArPresenter_CreatesPlaceholderForStableKnownDish()
+        public IEnumerator ArPresenter_CreatesPlaceholderOnlyForTappedKnownDish()
         {
             var services = new GameObject("AR Presenter Test");
             var fakeOcr = new ManualOcrService();
@@ -109,12 +109,16 @@ namespace MenuViewer.Tests.PlayMode
             var catalog = DemoFoodCatalogFactory.CreateCatalog();
             pipeline.Configure(fakeOcr, catalog);
 
-            var presenter = services.AddComponent<ArFoodAnchorPresenter>();
-            presenter.Configure(pipeline, catalog, null, null);
+            var tapController = services.AddComponent<MenuTapSelectionController>();
+            tapController.Configure(pipeline, catalog);
 
+            var presenter = services.AddComponent<ArFoodAnchorPresenter>();
+            presenter.Configure(pipeline, catalog, null, null, tapController);
+
+            var line = new RecognizedTextLine("Caesar Salad 9.90", 1f, new Rect(0.1f, 0.2f, 0.4f, 0.1f), 0.1, 1);
             fakeOcr.Emit(new[]
             {
-                new RecognizedTextLine("Caesar Salad 9.90", 1f, new Rect(0.1f, 0.2f, 0.4f, 0.1f), 0.1, 1)
+                line
             });
             yield return null;
 
@@ -123,6 +127,17 @@ namespace MenuViewer.Tests.PlayMode
                 new RecognizedTextLine("Caesar Salad 9.90", 1f, new Rect(0.1f, 0.2f, 0.4f, 0.1f), 0.6, 2)
             });
             yield return null;
+
+            Assert.IsNull(GameObject.Find("Caesar Salad AR View"));
+
+            tapController.HandleTap(
+                new Vector2(300f, 250f),
+                1000,
+                1000,
+                pipeline.CurrentRawLines,
+                pipeline.CurrentCandidateMatches,
+                catalog,
+                0.7);
 
             var view = GameObject.Find("Caesar Salad AR View");
             Assert.IsNotNull(view);

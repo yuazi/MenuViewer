@@ -132,7 +132,9 @@ namespace MenuViewer.Ocr
                     lines,
                     result.rotationDegrees,
                     result.attemptCount,
-                    result.errorMessage));
+                    result.errorMessage,
+                    result.imageWidth,
+                    result.imageHeight));
             }
             catch (Exception exception)
             {
@@ -155,6 +157,8 @@ namespace MenuViewer.Ocr
             public double timestamp;
             public int rotationDegrees;
             public int attemptCount;
+            public int imageWidth;
+            public int imageHeight;
             public string errorMessage;
             public NativeTextLineDto[] lines;
         }

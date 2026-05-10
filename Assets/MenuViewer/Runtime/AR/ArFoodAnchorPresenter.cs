@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using MenuViewer.Food;
+using MenuViewer.Ocr;
+using MenuViewer.Overlay;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -12,98 +14,104 @@ namespace MenuViewer.AR
         [SerializeField] private FoodCatalog catalog;
         [SerializeField] private ARRaycastManager raycastManager;
         [SerializeField] private Camera arCamera;
+        [SerializeField] private MenuTapSelectionController tapController;
 
         private static readonly List<ARRaycastHit> RaycastHits = new List<ARRaycastHit>();
 
-        private readonly Dictionary<string, GameObject> activeViews = new Dictionary<string, GameObject>();
+        private GameObject activeView;
+        private string activeItemId;
 
         public void Configure(
             MenuDetectionPipeline detectionPipeline,
             FoodCatalog foodCatalog,
             ARRaycastManager arRaycastManager,
-            Camera camera)
+            Camera camera,
+            MenuTapSelectionController tapSelectionController = null)
         {
-            if (pipeline != null)
+            if (tapController != null)
             {
-                pipeline.StableMatchesUpdated -= HandleStableMatchesUpdated;
+                tapController.SelectionChanged -= HandleSelectionChanged;
             }
 
             pipeline = detectionPipeline;
             catalog = foodCatalog;
             raycastManager = arRaycastManager;
             arCamera = camera;
+            tapController = tapSelectionController;
 
-            if (pipeline != null)
+            ClearView();
+
+            if (tapController != null)
             {
-                pipeline.StableMatchesUpdated += HandleStableMatchesUpdated;
+                tapController.SelectionChanged += HandleSelectionChanged;
+                HandleSelectionChanged(tapController.Current);
             }
         }
 
         private void OnDestroy()
         {
-            if (pipeline != null)
+            if (tapController != null)
             {
-                pipeline.StableMatchesUpdated -= HandleStableMatchesUpdated;
+                tapController.SelectionChanged -= HandleSelectionChanged;
             }
+
+            ClearView();
         }
 
-        private void HandleStableMatchesUpdated(IReadOnlyList<FoodMatch> matches)
+        private void HandleSelectionChanged(MenuTapSelectionController.TapSelection? selection)
         {
-            var currentIds = new HashSet<string>();
-
-            foreach (var match in matches)
+            if (!selection.HasValue || !selection.Value.hasItem)
             {
-                if (catalog == null || !catalog.TryGetItem(match.itemId, out var item))
-                {
-                    continue;
-                }
-
-                currentIds.Add(match.itemId);
-                var pose = ResolvePose(match);
-
-                if (!activeViews.TryGetValue(match.itemId, out var view) || view == null)
-                {
-                    view = CreateView(item);
-                    activeViews[match.itemId] = view;
-                }
-
-                view.transform.SetPositionAndRotation(pose.position, pose.rotation);
-                var alpha = Mathf.Clamp01(match.visibleAlpha <= 0f ? 1f : match.visibleAlpha);
-                view.transform.localScale = Vector3.one * item.DefaultScaleMeters * Mathf.Lerp(0.65f, 1f, alpha);
-                SetViewAlpha(view, alpha);
+                ClearView();
+                return;
             }
 
-            var staleIds = new List<string>();
-            foreach (var pair in activeViews)
+            var match = selection.Value.match;
+            if (catalog == null || !catalog.TryGetItem(match.itemId, out var item))
             {
-                if (!currentIds.Contains(pair.Key))
-                {
-                    staleIds.Add(pair.Key);
-                    Destroy(pair.Value);
-                }
+                ClearView();
+                return;
             }
 
-            foreach (var id in staleIds)
+            if (activeView == null || activeItemId != match.itemId)
             {
-                activeViews.Remove(id);
+                ClearView();
+                activeView = CreateView(item);
+                activeItemId = match.itemId;
             }
+
+            var pose = ResolvePose(match);
+            activeView.transform.SetPositionAndRotation(pose.position, pose.rotation);
+            activeView.transform.localScale = Vector3.one * item.DefaultScaleMeters * 0.45f;
+            SetViewAlpha(activeView, 0.92f);
+        }
+
+        private void ClearView()
+        {
+            if (activeView != null)
+            {
+                Destroy(activeView);
+            }
+
+            activeView = null;
+            activeItemId = null;
         }
 
         private Pose ResolvePose(FoodMatch match)
         {
-            var center = new Vector2(
-                (match.normalizedRect.x + match.normalizedRect.width * 0.5f) * Screen.width,
-                (1f - match.normalizedRect.y - match.normalizedRect.height * 0.5f) * Screen.height);
+            var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
+            var rect = OcrScreenRectMapper.NormalizedToScreenRect(match.normalizedRect, Screen.width, Screen.height, status);
+            var screenCenter = new Vector2(rect.center.x, Screen.height - rect.center.y);
 
             if (raycastManager != null
-                && raycastManager.Raycast(center, RaycastHits, TrackableType.PlaneWithinPolygon))
+                && raycastManager.Raycast(screenCenter, RaycastHits, TrackableType.PlaneWithinPolygon))
             {
                 return RaycastHits[0].pose;
             }
 
             if (arCamera != null)
             {
-                var viewportPoint = new Vector3(center.x / Screen.width, center.y / Screen.height, 1.2f);
+                var viewportPoint = new Vector3(screenCenter.x / Screen.width, screenCenter.y / Screen.height, 1.6f);
                 var worldPoint = arCamera.ViewportToWorldPoint(viewportPoint);
                 return new Pose(worldPoint, Quaternion.LookRotation(worldPoint - arCamera.transform.position, Vector3.up));
             }

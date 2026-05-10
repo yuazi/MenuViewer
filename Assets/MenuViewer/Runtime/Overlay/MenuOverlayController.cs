@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using MenuViewer.Food;
+using MenuViewer.Ocr;
 using UnityEngine;
 
 namespace MenuViewer.Overlay
@@ -201,9 +202,10 @@ namespace MenuViewer.Overlay
 
             var color = ShowDebugBoxes ? new Color(0.35f, 0.8f, 1f, 0.8f) : new Color(0.85f, 0.85f, 1f, 0.35f);
             var thickness = ShowDebugBoxes ? 1.5f : 1f;
+            var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
             foreach (var line in rawLines)
             {
-                DrawOutline(NormalizedToScreenRect(line.normalizedRect), color, thickness);
+                DrawOutline(NormalizedToScreenRect(line.normalizedRect, status), color, thickness);
             }
         }
 
@@ -215,7 +217,8 @@ namespace MenuViewer.Overlay
             }
 
             var selection = currentSelection.Value;
-            var sourceRect = NormalizedToScreenRect(selection.match.normalizedRect);
+            var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
+            var sourceRect = NormalizedToScreenRect(selection.match.normalizedRect, status);
             DrawOutline(sourceRect, new Color(1f, 0.9f, 0.1f, 1f), 2.5f);
 
             var cardRect = ResolveCardRect(selection.match, Array.Empty<Rect>());
@@ -266,7 +269,8 @@ namespace MenuViewer.Overlay
 
         private Rect ResolveCardRect(FoodMatch match, IReadOnlyList<Rect> occupiedCards)
         {
-            var sourceRect = NormalizedToScreenRect(match.normalizedRect);
+            var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
+            var sourceRect = NormalizedToScreenRect(match.normalizedRect, status);
             var width = Mathf.Min(CardWidthLimit, Screen.width - ScreenMargin * 2f);
             var x = Mathf.Clamp(sourceRect.center.x - width * 0.5f, ScreenMargin, Screen.width - width - ScreenMargin);
             var y = sourceRect.yMax + CardAnchorGap;
@@ -311,7 +315,8 @@ namespace MenuViewer.Overlay
 
         private void DrawConnector(FoodMatch match, Rect cardRect)
         {
-            var sourceRect = NormalizedToScreenRect(match.normalizedRect);
+            var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
+            var sourceRect = NormalizedToScreenRect(match.normalizedRect, status);
             if (sourceRect.yMax > cardRect.y)
             {
                 return;
@@ -546,13 +551,9 @@ namespace MenuViewer.Overlay
             GUI.color = previousColor;
         }
 
-        private static Rect NormalizedToScreenRect(Rect normalized)
+        private static Rect NormalizedToScreenRect(Rect normalized, OcrRecognitionResult status)
         {
-            return new Rect(
-                normalized.x * Screen.width,
-                (1f - normalized.y - normalized.height) * Screen.height,
-                normalized.width * Screen.width,
-                normalized.height * Screen.height);
+            return OcrScreenRectMapper.NormalizedToScreenRect(normalized, Screen.width, Screen.height, status);
         }
 
         private Texture2D GetPlaceholderTexture(FoodItemDefinition item)

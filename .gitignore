@@ -19,4 +19,5 @@ Recordings/
 *.opendb
 *.VC.db
 .DS_Store
+AGENTS.md
 CLAUDE.md

@@ -53,7 +53,8 @@ namespace MenuViewer.Overlay
             IReadOnlyList<RecognizedTextLine> lines,
             IReadOnlyList<FoodMatch> candidates,
             FoodCatalog activeCatalog,
-            double now)
+            double now,
+            OcrRecognitionResult ocrStatus = default)
         {
             if (lines == null || lines.Count == 0)
             {
@@ -65,7 +66,7 @@ namespace MenuViewer.Overlay
             var bestArea = float.MaxValue;
             foreach (var line in lines)
             {
-                var rect = NormalizedToScreenRect(line.normalizedRect, screenWidth, screenHeight);
+                var rect = OcrScreenRectMapper.NormalizedToScreenRect(line.normalizedRect, screenWidth, screenHeight, ocrStatus);
                 if (!rect.Contains(guiPosition))
                 {
                     continue;
@@ -223,19 +224,11 @@ namespace MenuViewer.Overlay
                     pipeline != null ? pipeline.CurrentRawLines : null,
                     pipeline != null ? pipeline.CurrentCandidateMatches : null,
                     catalog,
-                    now);
+                    now,
+                    pipeline != null ? pipeline.CurrentOcrStatus : default);
             }
 
             HandleFrameUpdate(pipeline != null ? pipeline.CurrentRawLines : null, now);
-        }
-
-        private static Rect NormalizedToScreenRect(Rect normalized, int screenWidth, int screenHeight)
-        {
-            return new Rect(
-                normalized.x * screenWidth,
-                (1f - normalized.y - normalized.height) * screenHeight,
-                normalized.width * screenWidth,
-                normalized.height * screenHeight);
         }
 
         private static float OverlapFraction(Rect a, Rect b)

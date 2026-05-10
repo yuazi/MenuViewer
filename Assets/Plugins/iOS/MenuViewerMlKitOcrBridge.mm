@@ -73,6 +73,102 @@ static UIImageOrientation MenuViewerOrientationFromRotation(int rotationDegrees)
     }
 }
 
+// MLKit's iOS API returns each line frame in the *original CGImage / pixel-buffer*
+// coordinate space, NOT the post-orientation upright space. We rotate (and mirror,
+// if applicable) the frame back to upright pixel space, then normalize by upright
+// dimensions, so consumers receive a rect they can multiply by Screen.width /
+// Screen.height directly. Without this, a 90° rotation produces vertical strips
+// instead of horizontal text rectangles on a portrait phone.
+static void MenuViewerNormalizedRectForFrame(
+    CGRect frame,
+    int bufferWidth,
+    int bufferHeight,
+    UIImageOrientation orientation,
+    CGFloat *outX,
+    CGFloat *outY,
+    CGFloat *outW,
+    CGFloat *outH)
+{
+    CGFloat W = (CGFloat)bufferWidth;
+    CGFloat H = (CGFloat)bufferHeight;
+    CGFloat xL = frame.origin.x;
+    CGFloat yL = frame.origin.y;
+    CGFloat wL = frame.size.width;
+    CGFloat hL = frame.size.height;
+
+    CGFloat ux, uy, uw, uh, uprightW, uprightH;
+
+    switch (orientation)
+    {
+        case UIImageOrientationRight: // CW 90°
+            ux = H - yL - hL; uy = xL; uw = hL; uh = wL;
+            uprightW = H; uprightH = W;
+            break;
+        case UIImageOrientationDown: // 180°
+            ux = W - xL - wL; uy = H - yL - hL; uw = wL; uh = hL;
+            uprightW = W; uprightH = H;
+            break;
+        case UIImageOrientationLeft: // CCW 90°
+            ux = yL; uy = W - xL - wL; uw = hL; uh = wL;
+            uprightW = H; uprightH = W;
+            break;
+        case UIImageOrientationUpMirrored: // horizontal mirror
+            ux = W - xL - wL; uy = yL; uw = wL; uh = hL;
+            uprightW = W; uprightH = H;
+            break;
+        case UIImageOrientationDownMirrored: // vertical mirror
+            ux = xL; uy = H - yL - hL; uw = wL; uh = hL;
+            uprightW = W; uprightH = H;
+            break;
+        case UIImageOrientationLeftMirrored: // Left + mirror x in upright
+            ux = yL; uy = W - xL - wL; uw = hL; uh = wL;
+            ux = H - ux - uw;
+            uprightW = H; uprightH = W;
+            break;
+        case UIImageOrientationRightMirrored: // Right + mirror x in upright
+            ux = H - yL - hL; uy = xL; uw = hL; uh = wL;
+            ux = H - ux - uw;
+            uprightW = H; uprightH = W;
+            break;
+        case UIImageOrientationUp:
+        default:
+            ux = xL; uy = yL; uw = wL; uh = hL;
+            uprightW = W; uprightH = H;
+            break;
+    }
+
+    if (uprightW <= 0.0) uprightW = 1.0;
+    if (uprightH <= 0.0) uprightH = 1.0;
+
+    *outX = MAX(0.0, MIN(1.0, ux / uprightW));
+    *outY = MAX(0.0, MIN(1.0, uy / uprightH));
+    *outW = MAX(0.0, MIN(1.0, uw / uprightW));
+    *outH = MAX(0.0, MIN(1.0, uh / uprightH));
+}
+
+static void MenuViewerUprightDimensionsForOrientation(
+    int bufferWidth,
+    int bufferHeight,
+    UIImageOrientation orientation,
+    int *outWidth,
+    int *outHeight)
+{
+    switch (orientation)
+    {
+        case UIImageOrientationLeft:
+        case UIImageOrientationLeftMirrored:
+        case UIImageOrientationRight:
+        case UIImageOrientationRightMirrored:
+            *outWidth = bufferHeight;
+            *outHeight = bufferWidth;
+            break;
+        default:
+            *outWidth = bufferWidth;
+            *outHeight = bufferHeight;
+            break;
+    }
+}
+
 static UIImage *MenuViewerImageFromRgbaData(NSData *rgbaData, int width, int height, UIImageOrientation orientation)
 {
     if (rgbaData == nil || width <= 0 || height <= 0)
@@ -208,15 +304,21 @@ static NSString *MenuViewerJsonForResult(
     int frameId,
     double timestamp,
     int rotationDegrees,
+    UIImageOrientation orientation,
     int attemptCount)
 {
     NSString *errorMessage = error == nil ? @"" : MenuViewerEscapeJson(error.localizedDescription);
+    int imageWidth = width;
+    int imageHeight = height;
+    MenuViewerUprightDimensionsForOrientation(width, height, orientation, &imageWidth, &imageHeight);
     NSMutableString *json = [NSMutableString stringWithFormat:
-        @"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":%d,\"errorMessage\":\"%@\",\"lines\":[",
+        @"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":%d,\"imageWidth\":%d,\"imageHeight\":%d,\"errorMessage\":\"%@\",\"lines\":[",
         frameId,
         timestamp,
         rotationDegrees,
         attemptCount,
+        imageWidth,
+        imageHeight,
         errorMessage];
 
     BOOL first = YES;
@@ -226,11 +328,8 @@ static NSString *MenuViewerJsonForResult(
         {
             for (MLKTextLine *line in block.lines)
             {
-                CGRect frame = line.frame;
-                CGFloat x = MAX(0.0, MIN(1.0, frame.origin.x / (CGFloat)width));
-                CGFloat y = MAX(0.0, MIN(1.0, frame.origin.y / (CGFloat)height));
-                CGFloat w = MAX(0.0, MIN(1.0, frame.size.width / (CGFloat)width));
-                CGFloat h = MAX(0.0, MIN(1.0, frame.size.height / (CGFloat)height));
+                CGFloat x = 0.0, y = 0.0, w = 0.0, h = 0.0;
+                MenuViewerNormalizedRectForFrame(line.frame, width, height, orientation, &x, &y, &w, &h);
                 float c = MenuViewerLineConfidence(line);
 
                 if (!first)
@@ -280,12 +379,21 @@ static void MenuViewerFinalizeBest(MenuViewerOcrCtx *ctx)
     NSString *json = ctx.bestJson;
     if (json == nil)
     {
+        int imageWidth = ctx.width;
+        int imageHeight = ctx.height;
+        if (ctx.bestRotationDegrees == 90 || ctx.bestRotationDegrees == 270)
+        {
+            imageWidth = ctx.height;
+            imageHeight = ctx.width;
+        }
         json = [NSString stringWithFormat:
-            @"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":%lu,\"errorMessage\":\"No text recognized\",\"lines\":[]}",
+            @"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":%lu,\"imageWidth\":%d,\"imageHeight\":%d,\"errorMessage\":\"No text recognized\",\"lines\":[]}",
             ctx.frameId,
             ctx.timestamp,
             ctx.bestRotationDegrees,
-            (unsigned long)ctx.orientationAttempts.count];
+            (unsigned long)ctx.orientationAttempts.count,
+            imageWidth,
+            imageHeight];
     }
     dispatch_async(dispatch_get_main_queue(), ^{
         MenuViewerDispatchJson(json);
@@ -326,6 +434,7 @@ static void MenuViewerRecognizeNext(MenuViewerOcrCtx *ctx, NSUInteger attemptInd
                 ctx.frameId,
                 ctx.timestamp,
                 rotationDegrees,
+                orientation,
                 (int)(attemptIndex + 1));
         }
 
@@ -352,7 +461,7 @@ extern "C"
 #if MENU_VIEWER_HAS_MLKIT
         if (rgba == NULL || width <= 0 || height <= 0)
         {
-            MenuViewerDispatchJson([NSString stringWithFormat:@"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":1,\"errorMessage\":\"Invalid image data\",\"lines\":[]}", frameId, timestamp, rotationDegrees]);
+            MenuViewerDispatchJson([NSString stringWithFormat:@"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":1,\"imageWidth\":%d,\"imageHeight\":%d,\"errorMessage\":\"Invalid image data\",\"lines\":[]}", frameId, timestamp, rotationDegrees, width, height]);
             return;
         }
 
@@ -369,7 +478,7 @@ extern "C"
         ctx.bestRotationDegrees = rotationDegrees;
         MenuViewerRecognizeNext(ctx, 0);
 #else
-        MenuViewerDispatchJson([NSString stringWithFormat:@"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":1,\"errorMessage\":\"ML Kit is not linked\",\"lines\":[]}", frameId, timestamp, rotationDegrees]);
+        MenuViewerDispatchJson([NSString stringWithFormat:@"{\"frameId\":%d,\"timestamp\":%.5f,\"rotationDegrees\":%d,\"attemptCount\":1,\"imageWidth\":%d,\"imageHeight\":%d,\"errorMessage\":\"ML Kit is not linked\",\"lines\":[]}", frameId, timestamp, rotationDegrees, width, height]);
 #endif
     }
 }

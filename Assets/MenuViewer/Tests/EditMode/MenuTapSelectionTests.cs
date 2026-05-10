@@ -26,8 +26,8 @@ namespace MenuViewer.Tests.EditMode
                 new RecognizedTextLine("Caesar Salad", 1f, new Rect(0.1f, 0.6f, 0.2f, 0.1f), 0.1, 1)
             };
 
-            // GUI rect for the small Caesar Salad line: (100, 300, 200, 100); tap at (150, 350) is inside both.
-            controller.HandleTap(new Vector2(150f, 350f), Width, Height, lines, NoCandidates, catalog, 0.5);
+            // GUI rect for the small Caesar Salad line: (100, 600, 200, 100); tap at (150, 650) is inside both.
+            controller.HandleTap(new Vector2(150f, 650f), Width, Height, lines, NoCandidates, catalog, 0.5);
 
             Assert.IsTrue(controller.Current.HasValue);
             Assert.AreEqual("Caesar Salad", controller.Current.Value.match.sourceText);
@@ -44,7 +44,7 @@ namespace MenuViewer.Tests.EditMode
                 new RecognizedTextLine("Caesar Salad", 1f, new Rect(0.1f, 0.6f, 0.2f, 0.1f), 0.1, 1)
             };
 
-            controller.HandleTap(new Vector2(150f, 350f), Width, Height, lines, NoCandidates, catalog, 0.5);
+            controller.HandleTap(new Vector2(150f, 650f), Width, Height, lines, NoCandidates, catalog, 0.5);
             Assert.IsTrue(controller.Current.HasValue);
 
             controller.HandleTap(new Vector2(900f, 900f), Width, Height, lines, NoCandidates, catalog, 0.6);
@@ -63,7 +63,7 @@ namespace MenuViewer.Tests.EditMode
                 new RecognizedTextLine("caes sal", 1f, new Rect(0.1f, 0.6f, 0.2f, 0.1f), 0.1, 1)
             };
 
-            controller.HandleTap(new Vector2(150f, 350f), Width, Height, lines, NoCandidates, catalog, 0.5);
+            controller.HandleTap(new Vector2(150f, 650f), Width, Height, lines, NoCandidates, catalog, 0.5);
 
             Assert.IsTrue(controller.Current.HasValue);
             var sel = controller.Current.Value;
@@ -89,7 +89,7 @@ namespace MenuViewer.Tests.EditMode
                 line.frameId);
 
             controller.HandleTap(
-                new Vector2(150f, 350f),
+                new Vector2(150f, 650f),
                 Width,
                 Height,
                 new[] { line },
@@ -104,6 +104,29 @@ namespace MenuViewer.Tests.EditMode
         }
 
         [Test]
+        public void HandleTap_UsesOcrImageAspectFillMapping()
+        {
+            var controller = NewController();
+            var catalog = DemoFoodCatalogFactory.CreateCatalog();
+            var line = new RecognizedTextLine("Caesar Salad", 1f, new Rect(0.7f, 0.4f, 0.05f, 0.1f), 0.1, 1);
+            var status = new OcrRecognitionResult(1, 0.1, new[] { line }, 0, 1, null, 2000, 1000);
+
+            controller.HandleTap(
+                new Vector2(925f, 450f),
+                Width,
+                Height,
+                new[] { line },
+                NoCandidates,
+                catalog,
+                0.5,
+                status);
+
+            Assert.IsTrue(controller.Current.HasValue);
+            Assert.AreEqual("Caesar Salad", controller.Current.Value.match.sourceText);
+            UnityEngine.Object.DestroyImmediate(controller.gameObject);
+        }
+
+        [Test]
         public void HandleTap_NoMatchAnywhere_ProducesNoInfoSelection()
         {
             var controller = NewController();
@@ -113,7 +136,7 @@ namespace MenuViewer.Tests.EditMode
                 new RecognizedTextLine("APPETIZERS", 1f, new Rect(0.1f, 0.6f, 0.2f, 0.1f), 0.1, 1)
             };
 
-            controller.HandleTap(new Vector2(150f, 350f), Width, Height, lines, NoCandidates, catalog, 0.5);
+            controller.HandleTap(new Vector2(150f, 650f), Width, Height, lines, NoCandidates, catalog, 0.5);
 
             var sel = controller.Current.Value;
             Assert.IsFalse(sel.hasItem);
@@ -127,7 +150,7 @@ namespace MenuViewer.Tests.EditMode
             var controller = NewController();
             var catalog = DemoFoodCatalogFactory.CreateCatalog();
             var initial = new RecognizedTextLine("Caesar Salad", 1f, new Rect(0.1f, 0.6f, 0.2f, 0.1f), 0.1, 1);
-            controller.HandleTap(new Vector2(150f, 350f), Width, Height, new[] { initial }, NoCandidates, catalog, 0.5);
+            controller.HandleTap(new Vector2(150f, 650f), Width, Height, new[] { initial }, NoCandidates, catalog, 0.5);
 
             var shifted = new RecognizedTextLine("Caesar Salad", 1f, new Rect(0.4f, 0.5f, 0.2f, 0.1f), 0.6, 2);
             controller.HandleFrameUpdate(new[] { shifted }, 0.6);
@@ -143,7 +166,7 @@ namespace MenuViewer.Tests.EditMode
             var controller = NewController();
             var catalog = DemoFoodCatalogFactory.CreateCatalog();
             var line = new RecognizedTextLine("Caesar Salad", 1f, new Rect(0.1f, 0.6f, 0.2f, 0.1f), 0.1, 1);
-            controller.HandleTap(new Vector2(150f, 350f), Width, Height, new[] { line }, NoCandidates, catalog, 0.0);
+            controller.HandleTap(new Vector2(150f, 650f), Width, Height, new[] { line }, NoCandidates, catalog, 0.0);
 
             controller.HandleFrameUpdate(Array.Empty<RecognizedTextLine>(), MenuTapSelectionController.IdleTimeoutSeconds + 0.5);
 

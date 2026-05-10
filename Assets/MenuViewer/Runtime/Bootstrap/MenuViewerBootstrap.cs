@@ -67,7 +67,7 @@ namespace MenuViewer.Bootstrap
             overlay.Configure(pipeline, catalog, tapController);
 
             var anchorPresenter = servicesObject.AddComponent<ArFoodAnchorPresenter>();
-            anchorPresenter.Configure(pipeline, catalog, raycastManager, camera);
+            anchorPresenter.Configure(pipeline, catalog, raycastManager, camera, tapController);
 
             _ = cameraManager;
         }
