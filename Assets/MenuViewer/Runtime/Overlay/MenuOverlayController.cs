@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using MenuViewer.Food;
 using MenuViewer.Ocr;
+using MenuViewer.Preferences;
 using UnityEngine;
 
 namespace MenuViewer.Overlay
@@ -19,6 +20,8 @@ namespace MenuViewer.Overlay
         [SerializeField] private MenuDetectionPipeline pipeline;
         [SerializeField] private FoodCatalog catalog;
         [SerializeField] private MenuTapSelectionController tapController;
+        [SerializeField] private AllergyPreferenceService allergyPreferences;
+        [SerializeField] private AllergyPickerOverlay allergyPicker;
 
         private IReadOnlyList<FoodMatch> stableMatches = new List<FoodMatch>();
         private IReadOnlyList<FoodMatch> candidateMatches = new List<FoodMatch>();
@@ -40,7 +43,12 @@ namespace MenuViewer.Overlay
         public bool HighlightVegetarianVegan { get; set; } = true;
         public bool ShowDebugBoxes { get; set; }
 
-        public void Configure(MenuDetectionPipeline detectionPipeline, FoodCatalog foodCatalog, MenuTapSelectionController tapSelectionController = null)
+        public void Configure(
+            MenuDetectionPipeline detectionPipeline,
+            FoodCatalog foodCatalog,
+            MenuTapSelectionController tapSelectionController = null,
+            AllergyPreferenceService preferences = null,
+            AllergyPickerOverlay picker = null)
         {
             if (pipeline != null)
             {
@@ -78,6 +86,9 @@ namespace MenuViewer.Overlay
             {
                 currentSelection = null;
             }
+
+            allergyPreferences = preferences;
+            allergyPicker = picker;
         }
 
         public string FormatBadgeText(FoodMatch match)
@@ -146,7 +157,7 @@ namespace MenuViewer.Overlay
 
         private void DrawToggles()
         {
-            var panelHeight = ShowDebugBoxes ? 270f : 220f;
+            var panelHeight = ShowDebugBoxes ? 300f : 250f;
             var panelX = Mathf.Max(ScreenMargin, Screen.width - StatusPanelWidth - ScreenMargin);
             GUILayout.BeginArea(new Rect(panelX, ScreenMargin, StatusPanelWidth, panelHeight), panelStyle);
             GUILayout.Label("AR Menu Viewer", panelTitleStyle);
@@ -154,8 +165,22 @@ namespace MenuViewer.Overlay
             ShowAllergies = GUILayout.Toggle(ShowAllergies, "Allergy alerts", panelToggleStyle);
             HighlightVegetarianVegan = GUILayout.Toggle(HighlightVegetarianVegan, "Diet highlights", panelToggleStyle);
             ShowDebugBoxes = GUILayout.Toggle(ShowDebugBoxes, "OCR boxes", panelToggleStyle);
+            if (allergyPicker != null && GUILayout.Button(AllergyButtonLabel(), panelToggleStyle))
+            {
+                allergyPicker.SetVisible(true);
+            }
             DrawOcrStatus();
             GUILayout.EndArea();
+        }
+
+        private string AllergyButtonLabel()
+        {
+            if (allergyPreferences == null || allergyPreferences.Allergens.Count == 0)
+            {
+                return "Allergies (none set)";
+            }
+
+            return "Allergies (" + allergyPreferences.Allergens.Count + ")";
         }
 
         private void DrawOcrStatus()
@@ -200,13 +225,61 @@ namespace MenuViewer.Overlay
                 return;
             }
 
-            var color = ShowDebugBoxes ? new Color(0.35f, 0.8f, 1f, 0.8f) : new Color(0.85f, 0.85f, 1f, 0.35f);
-            var thickness = ShowDebugBoxes ? 1.5f : 1f;
+            var defaultColor = ShowDebugBoxes ? new Color(0.35f, 0.8f, 1f, 0.8f) : new Color(0.85f, 0.85f, 1f, 0.35f);
+            var defaultThickness = ShowDebugBoxes ? 1.5f : 1f;
             var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
+            var userAllergens = allergyPreferences != null ? allergyPreferences.Allergens : null;
+
             foreach (var line in rawLines)
             {
-                DrawOutline(NormalizedToScreenRect(line.normalizedRect, status), color, thickness);
+                var rect = NormalizedToScreenRect(line.normalizedRect, status);
+                var safety = AllergySafety.Unknown;
+                if (TryFindCandidateMatch(line, candidateMatches, out var match)
+                    && catalog != null
+                    && catalog.TryGetItem(match.itemId, out var item))
+                {
+                    safety = AllergyEvaluator.Evaluate(item, userAllergens, match.score, FoodMatcher.DefaultMatchThreshold);
+                }
+
+                switch (safety)
+                {
+                    case AllergySafety.Dangerous:
+                        DrawOutline(rect, new Color(1f, 0.25f, 0.25f, 0.9f), 2.5f);
+                        break;
+                    case AllergySafety.Safe:
+                        DrawOutline(rect, new Color(0.25f, 0.9f, 0.35f, 0.85f), 1.8f);
+                        break;
+                    case AllergySafety.LowConfidence:
+                        DrawOutline(rect, new Color(1f, 0.6f, 0.1f, 0.85f), 1.8f);
+                        break;
+                    default:
+                        DrawOutline(rect, defaultColor, defaultThickness);
+                        break;
+                }
             }
+        }
+
+        private static bool TryFindCandidateMatch(
+            MenuViewer.Ocr.RecognizedTextLine line,
+            IReadOnlyList<FoodMatch> candidates,
+            out FoodMatch match)
+        {
+            match = default;
+            if (candidates == null)
+            {
+                return false;
+            }
+
+            foreach (var candidate in candidates)
+            {
+                if (string.Equals(candidate.sourceText, line.text, StringComparison.Ordinal))
+                {
+                    match = candidate;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void DrawSelectionCard()

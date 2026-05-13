@@ -2,6 +2,7 @@ using MenuViewer.AR;
 using MenuViewer.Food;
 using MenuViewer.Ocr;
 using MenuViewer.Overlay;
+using MenuViewer.Preferences;
 using MenuViewer.Simulation;
 using Unity.XR.CoreUtils;
 using UnityEngine;
@@ -63,11 +64,20 @@ namespace MenuViewer.Bootstrap
             var tapController = servicesObject.AddComponent<MenuTapSelectionController>();
             tapController.Configure(pipeline, catalog);
 
+            var allergyPreferences = servicesObject.AddComponent<AllergyPreferenceService>();
+            var allergyPicker = servicesObject.AddComponent<AllergyPickerOverlay>();
+            allergyPicker.Configure(allergyPreferences, ocrService, tapController);
+
             var overlay = servicesObject.AddComponent<MenuOverlayController>();
-            overlay.Configure(pipeline, catalog, tapController);
+            overlay.Configure(pipeline, catalog, tapController, allergyPreferences, allergyPicker);
 
             var anchorPresenter = servicesObject.AddComponent<ArFoodAnchorPresenter>();
             anchorPresenter.Configure(pipeline, catalog, raycastManager, camera, tapController);
+
+            if (!allergyPreferences.HasCompletedFirstLaunch)
+            {
+                allergyPicker.SetVisible(true);
+            }
 
             _ = cameraManager;
         }
