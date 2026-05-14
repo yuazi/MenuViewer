@@ -25,6 +25,8 @@ namespace MenuViewer.Overlay
         private TapSelection? current;
         private double lastSeenTime;
 
+        public Func<bool> InputBlocked { get; set; }
+
         public event Action<TapSelection?> SelectionChanged;
         public TapSelection? Current => current;
 
@@ -213,6 +215,8 @@ namespace MenuViewer.Overlay
         private void Update()
         {
             var now = Time.realtimeSinceStartupAsDouble;
+
+            if (InputBlocked != null && InputBlocked()) return;
 
             if (Input.GetMouseButtonDown(0))
             {
