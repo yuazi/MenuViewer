@@ -40,6 +40,15 @@ namespace MenuViewer.Overlay
         public bool HighlightVegetarianVegan { get; set; } = true;
         public bool ShowDebugBoxes { get; set; }
 
+        public readonly UserAllergenProfile MyAllergens = new UserAllergenProfile();
+
+        private static readonly AllergyTag[] AllTags =
+        {
+            AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg,
+            AllergyTag.Nuts, AllergyTag.Peanuts, AllergyTag.Soy,
+            AllergyTag.Fish, AllergyTag.Shellfish
+        };
+
         public void Configure(MenuDetectionPipeline detectionPipeline, FoodCatalog foodCatalog, MenuTapSelectionController tapSelectionController = null)
         {
             if (pipeline != null)
@@ -146,7 +155,7 @@ namespace MenuViewer.Overlay
 
         private void DrawToggles()
         {
-            var panelHeight = ShowDebugBoxes ? 270f : 220f;
+            var panelHeight = ShowDebugBoxes ? 430f : 380f;
             var panelX = Mathf.Max(ScreenMargin, Screen.width - StatusPanelWidth - ScreenMargin);
             GUILayout.BeginArea(new Rect(panelX, ScreenMargin, StatusPanelWidth, panelHeight), panelStyle);
             GUILayout.Label("AR Menu Viewer", panelTitleStyle);
@@ -154,6 +163,14 @@ namespace MenuViewer.Overlay
             ShowAllergies = GUILayout.Toggle(ShowAllergies, "Allergy alerts", panelToggleStyle);
             HighlightVegetarianVegan = GUILayout.Toggle(HighlightVegetarianVegan, "Diet highlights", panelToggleStyle);
             ShowDebugBoxes = GUILayout.Toggle(ShowDebugBoxes, "OCR boxes", panelToggleStyle);
+            GUILayout.Space(6f);
+            GUILayout.Label("My allergens:", panelTitleStyle);
+            foreach (var tag in AllTags)
+            {
+                var current = MyAllergens.Contains(tag);
+                var next = GUILayout.Toggle(current, tag.ToString(), panelToggleStyle);
+                if (next != current) MyAllergens.Set(tag, next);
+            }
             DrawOcrStatus();
             GUILayout.EndArea();
         }
@@ -342,13 +359,20 @@ namespace MenuViewer.Overlay
 
             var previousColor = GUI.backgroundColor;
             var previousGuiColor = GUI.color;
+            var hasMyAllergen = ShowAllergies && item.Allergens.Length > 0 && MyAllergens.HasAnyOf(item.Allergens);
             GUI.backgroundColor = WithAlpha(GetBadgeColor(match), 0.94f * alpha);
             GUI.color = new Color(1f, 1f, 1f, alpha);
             GUI.Box(cardRect, GUIContent.none, badgeStyle);
 
+            if (hasMyAllergen)
+                DrawOutline(cardRect, new Color(0.9f, 0.1f, 0.1f, 1f), 4f);
+
             var thumbnailRect = new Rect(cardRect.x + 12f, cardRect.y + 14f, 42f, 42f);
             GUI.DrawTexture(thumbnailRect, GetPlaceholderTexture(item), ScaleMode.StretchToFill);
-            GUI.Label(new Rect(cardRect.x + 66f, cardRect.y + 10f, cardRect.width - 78f, 28f), item.DisplayName, badgeTitleStyle);
+
+            var titleX = cardRect.x + 66f;
+            var titleLabel = hasMyAllergen ? "⚠ " + item.DisplayName : item.DisplayName;
+            GUI.Label(new Rect(titleX, cardRect.y + 10f, cardRect.width - 78f, 28f), titleLabel, badgeTitleStyle);
 
             var y = cardRect.y + 40f;
             if (ShowCalories && item.CaloriesKcal > 0)
@@ -399,13 +423,16 @@ namespace MenuViewer.Overlay
                 }
 
                 var code = AllergyCode(allergen);
-                var width = Mathf.Max(34f, chipStyle.CalcSize(new GUIContent(code)).x + 14f);
+                var isMyAllergen = MyAllergens.Contains(allergen);
+                var chipColor = isMyAllergen ? new Color(0.85f, 0.1f, 0.1f, 0.95f) : AllergyColor(allergen);
+                var label = isMyAllergen ? "! " + code : code;
+                var width = Mathf.Max(34f, chipStyle.CalcSize(new GUIContent(label)).x + 14f);
                 var chipRect = new Rect(x, rect.y, width, rect.height);
                 var previousColor = GUI.backgroundColor;
                 var previousGuiColor = GUI.color;
-                GUI.backgroundColor = WithAlpha(AllergyColor(allergen), 0.9f * alpha);
+                GUI.backgroundColor = WithAlpha(chipColor, 0.9f * alpha);
                 GUI.color = new Color(1f, 1f, 1f, alpha);
-                GUI.Box(chipRect, code, chipStyle);
+                GUI.Box(chipRect, label, chipStyle);
                 GUI.backgroundColor = previousColor;
                 GUI.color = previousGuiColor;
                 x += width + 4f;
