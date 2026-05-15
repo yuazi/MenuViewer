@@ -1,0 +1,6 @@
+﻿<Solution>
+  <Project Path="MenuViewer.Runtime.csproj" />
+  <Project Path="MenuViewer.EditMode.Tests.csproj" />
+  <Project Path="MenuViewer.Editor.csproj" />
+  <Project Path="MenuViewer.PlayMode.Tests.csproj" />
+</Solution>
