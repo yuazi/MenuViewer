@@ -290,7 +290,7 @@ namespace MenuViewer.Overlay
             {
                 foreach (var candidate in candidateMatches)
                 {
-                    if (candidate.normalizedRect == line.normalizedRect)
+                    if (string.Equals(candidate.sourceText, line.text, StringComparison.Ordinal))
                     {
                         match = candidate;
                         return true;
