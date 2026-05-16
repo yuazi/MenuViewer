@@ -16,14 +16,19 @@ namespace MenuViewer.Overlay
         private const float ScreenMargin = 12f;
         private const float StatusPanelWidth = 340f;
 
+        private const float LowConfidenceThreshold = 0.55f;
+
         [SerializeField] private MenuDetectionPipeline pipeline;
         [SerializeField] private FoodCatalog catalog;
         [SerializeField] private MenuTapSelectionController tapController;
+        [SerializeField] private AllergenPickerOverlay allergenPicker;
 
         private IReadOnlyList<FoodMatch> stableMatches = new List<FoodMatch>();
         private IReadOnlyList<FoodMatch> candidateMatches = new List<FoodMatch>();
         private IReadOnlyList<MenuViewer.Ocr.RecognizedTextLine> rawLines = new List<MenuViewer.Ocr.RecognizedTextLine>();
         private MenuTapSelectionController.TapSelection? currentSelection;
+        private UserAllergenProfile myAllergens;
+        private bool panelExpanded;
         private GUIStyle badgeStyle;
         private GUIStyle badgeTitleStyle;
         private GUIStyle chipStyle;
@@ -32,6 +37,8 @@ namespace MenuViewer.Overlay
         private GUIStyle panelTextStyle;
         private GUIStyle panelTitleStyle;
         private GUIStyle panelToggleStyle;
+        private GUIStyle panelButtonStyle;
+        private GUIStyle iconButtonStyle;
         private Texture2D pixelTexture;
         private readonly Dictionary<string, Texture2D> placeholderTextures = new Dictionary<string, Texture2D>();
 
@@ -40,16 +47,9 @@ namespace MenuViewer.Overlay
         public bool HighlightVegetarianVegan { get; set; } = true;
         public bool ShowDebugBoxes { get; set; }
 
-        public readonly UserAllergenProfile MyAllergens = new UserAllergenProfile();
+        public UserAllergenProfile MyAllergens => myAllergens;
 
-        private static readonly AllergyTag[] AllTags =
-        {
-            AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg,
-            AllergyTag.Nuts, AllergyTag.Peanuts, AllergyTag.Soy,
-            AllergyTag.Fish, AllergyTag.Shellfish
-        };
-
-        public void Configure(MenuDetectionPipeline detectionPipeline, FoodCatalog foodCatalog, MenuTapSelectionController tapSelectionController = null)
+        public void Configure(MenuDetectionPipeline detectionPipeline, FoodCatalog foodCatalog, MenuTapSelectionController tapSelectionController = null, UserAllergenProfile allergenProfile = null, AllergenPickerOverlay picker = null)
         {
             if (pipeline != null)
             {
@@ -87,6 +87,9 @@ namespace MenuViewer.Overlay
             {
                 currentSelection = null;
             }
+
+            myAllergens = allergenProfile ?? new UserAllergenProfile();
+            allergenPicker = picker;
         }
 
         public string FormatBadgeText(FoodMatch match)
@@ -147,32 +150,73 @@ namespace MenuViewer.Overlay
         private void OnGUI()
         {
             EnsureStyles();
-            DrawToggles();
+            if (allergenPicker != null && allergenPicker.IsVisible) return;
+            DrawTogglePanel();
             DrawTappableHints();
             DrawSelectionCard();
             DrawTapPrompt();
         }
 
-        private void DrawToggles()
+        private static float UiScale =>
+            Mathf.Clamp(Mathf.Min(Screen.width, Screen.height) / 700f, 1f, 2.2f);
+
+        private void DrawTogglePanel()
         {
-            var panelHeight = ShowDebugBoxes ? 430f : 380f;
-            var panelX = Mathf.Max(ScreenMargin, Screen.width - StatusPanelWidth - ScreenMargin);
-            GUILayout.BeginArea(new Rect(panelX, ScreenMargin, StatusPanelWidth, panelHeight), panelStyle);
+            var scale = UiScale;
+            var prevMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            var logicalW = Screen.width / scale;
+            var safe = Screen.safeArea;
+            var topY = (Screen.height - safe.yMax) / scale + ScreenMargin;
+            var rightX = (Screen.width - safe.xMax) / scale + ScreenMargin;
+            var iconSize = 48f;
+
+            if (!panelExpanded)
+            {
+                var iconRect = new Rect(logicalW - iconSize - rightX, topY, iconSize, iconSize);
+                DrawIconButtonBackground(iconRect);
+                if (GUI.Button(iconRect, GUIContent.none, iconButtonStyle))
+                {
+                    panelExpanded = true;
+                }
+                DrawHamburgerGlyph(iconRect);
+                GUI.matrix = prevMatrix;
+                return;
+            }
+
+            var panelWidth = Mathf.Min(StatusPanelWidth, logicalW - rightX * 2f);
+            var panelHeight = ShowDebugBoxes ? 280f : 230f;
+            var panelX = logicalW - panelWidth - rightX;
+            GUILayout.BeginArea(new Rect(panelX, topY, panelWidth, panelHeight), panelStyle);
+
+            GUILayout.BeginHorizontal();
             GUILayout.Label("AR Menu Viewer", panelTitleStyle);
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("X", iconButtonStyle, GUILayout.Width(28f), GUILayout.Height(24f)))
+            {
+                panelExpanded = false;
+            }
+            GUILayout.EndHorizontal();
+
             ShowCalories = GUILayout.Toggle(ShowCalories, "Calories", panelToggleStyle);
             ShowAllergies = GUILayout.Toggle(ShowAllergies, "Allergy alerts", panelToggleStyle);
             HighlightVegetarianVegan = GUILayout.Toggle(HighlightVegetarianVegan, "Diet highlights", panelToggleStyle);
             ShowDebugBoxes = GUILayout.Toggle(ShowDebugBoxes, "OCR boxes", panelToggleStyle);
+
             GUILayout.Space(6f);
-            GUILayout.Label("My allergens:", panelTitleStyle);
-            foreach (var tag in AllTags)
+            if (GUILayout.Button("Edit allergens", panelButtonStyle, GUILayout.Height(28f)) && allergenPicker != null)
             {
-                var current = MyAllergens.Contains(tag);
-                var next = GUILayout.Toggle(current, tag.ToString(), panelToggleStyle);
-                if (next != current) MyAllergens.Set(tag, next);
+                allergenPicker.Show();
             }
-            DrawOcrStatus();
+
+            if (ShowDebugBoxes)
+            {
+                DrawOcrStatus();
+            }
             GUILayout.EndArea();
+
+            GUI.matrix = prevMatrix;
         }
 
         private void DrawOcrStatus()
@@ -212,18 +256,49 @@ namespace MenuViewer.Overlay
 
         private void DrawTappableHints()
         {
-            if (rawLines == null)
-            {
-                return;
-            }
+            if (rawLines == null) return;
+            var activeCatalog = catalog != null ? catalog : (pipeline != null ? pipeline.Catalog : null);
+            if (activeCatalog == null) return;
 
-            var color = ShowDebugBoxes ? new Color(0.35f, 0.8f, 1f, 0.8f) : new Color(0.85f, 0.85f, 1f, 0.35f);
-            var thickness = ShowDebugBoxes ? 1.5f : 1f;
             var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
+            var alphaBoost = ShowDebugBoxes ? 1f : 0.85f;
+            var redColor = new Color(0.95f, 0.2f, 0.2f, alphaBoost);
+            var greenColor = new Color(0.25f, 0.85f, 0.35f, alphaBoost);
+            var orangeColor = new Color(1f, 0.6f, 0.1f, alphaBoost);
+
             foreach (var line in rawLines)
             {
-                DrawOutline(NormalizedToScreenRect(line.normalizedRect, status), color, thickness);
+                var screenRect = NormalizedToScreenRect(line.normalizedRect, status);
+                if (TryFindCandidateMatch(line, out var candidate)
+                    && activeCatalog.TryGetItem(candidate.itemId, out var item))
+                {
+                    var dangerous = item.Allergens.Length > 0 && myAllergens != null && myAllergens.HasAnyOf(item.Allergens);
+                    DrawOutline(screenRect, dangerous ? redColor : greenColor, dangerous ? 2.5f : 1.8f);
+                    continue;
+                }
+
+                if (FoodMatcher.TryMatchOne(line, activeCatalog, LowConfidenceThreshold, out _))
+                {
+                    DrawOutline(screenRect, orangeColor, 1.5f);
+                }
             }
+        }
+
+        private bool TryFindCandidateMatch(MenuViewer.Ocr.RecognizedTextLine line, out FoodMatch match)
+        {
+            if (candidateMatches != null)
+            {
+                foreach (var candidate in candidateMatches)
+                {
+                    if (candidate.normalizedRect == line.normalizedRect)
+                    {
+                        match = candidate;
+                        return true;
+                    }
+                }
+            }
+            match = default;
+            return false;
         }
 
         private void DrawSelectionCard()
@@ -359,7 +434,7 @@ namespace MenuViewer.Overlay
 
             var previousColor = GUI.backgroundColor;
             var previousGuiColor = GUI.color;
-            var hasMyAllergen = ShowAllergies && item.Allergens.Length > 0 && MyAllergens.HasAnyOf(item.Allergens);
+            var hasMyAllergen = ShowAllergies && item.Allergens.Length > 0 && myAllergens != null && myAllergens.HasAnyOf(item.Allergens);
             GUI.backgroundColor = WithAlpha(GetBadgeColor(match), 0.94f * alpha);
             GUI.color = new Color(1f, 1f, 1f, alpha);
             GUI.Box(cardRect, GUIContent.none, badgeStyle);
@@ -423,7 +498,7 @@ namespace MenuViewer.Overlay
                 }
 
                 var code = AllergyCode(allergen);
-                var isMyAllergen = MyAllergens.Contains(allergen);
+                var isMyAllergen = myAllergens != null && myAllergens.Contains(allergen);
                 var chipColor = isMyAllergen ? new Color(0.85f, 0.1f, 0.1f, 0.95f) : AllergyColor(allergen);
                 var label = isMyAllergen ? "! " + code : code;
                 var width = Mathf.Max(34f, chipStyle.CalcSize(new GUIContent(label)).x + 14f);
@@ -562,9 +637,45 @@ namespace MenuViewer.Overlay
                 padding = new RectOffset(10, 10, 8, 8)
             };
 
+            panelButtonStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 13,
+                fontStyle = FontStyle.Bold
+            };
+
+            iconButtonStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 22,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
+            };
+
             pixelTexture = new Texture2D(1, 1);
             pixelTexture.SetPixel(0, 0, Color.white);
             pixelTexture.Apply();
+        }
+
+        private void DrawHamburgerGlyph(Rect buttonRect)
+        {
+            var prev = GUI.color;
+            GUI.color = Color.white;
+            var barWidth = buttonRect.width * 0.55f;
+            var barHeight = Mathf.Max(3f, buttonRect.height * 0.08f);
+            var x = buttonRect.x + (buttonRect.width - barWidth) * 0.5f;
+            var centerY = buttonRect.y + buttonRect.height * 0.5f;
+            var gap = buttonRect.height * 0.22f;
+            GUI.DrawTexture(new Rect(x, centerY - gap - barHeight * 0.5f, barWidth, barHeight), pixelTexture);
+            GUI.DrawTexture(new Rect(x, centerY - barHeight * 0.5f, barWidth, barHeight), pixelTexture);
+            GUI.DrawTexture(new Rect(x, centerY + gap - barHeight * 0.5f, barWidth, barHeight), pixelTexture);
+            GUI.color = prev;
+        }
+
+        private void DrawIconButtonBackground(Rect rect)
+        {
+            var prev = GUI.color;
+            GUI.color = new Color(0.1f, 0.1f, 0.1f, 0.85f);
+            GUI.DrawTexture(rect, pixelTexture);
+            GUI.color = prev;
         }
 
         private void DrawOutline(Rect rect, Color color, float thickness)

@@ -63,11 +63,23 @@ namespace MenuViewer.Bootstrap
             var tapController = servicesObject.AddComponent<MenuTapSelectionController>();
             tapController.Configure(pipeline, catalog);
 
+            var allergenProfile = new UserAllergenProfile();
+            allergenProfile.Load();
+
+            var allergenPicker = servicesObject.AddComponent<AllergenPickerOverlay>();
+            allergenPicker.Configure(allergenProfile);
+            tapController.InputBlocked = () => allergenPicker.IsVisible;
+
             var overlay = servicesObject.AddComponent<MenuOverlayController>();
-            overlay.Configure(pipeline, catalog, tapController);
+            overlay.Configure(pipeline, catalog, tapController, allergenProfile, allergenPicker);
 
             var anchorPresenter = servicesObject.AddComponent<ArFoodAnchorPresenter>();
             anchorPresenter.Configure(pipeline, catalog, raycastManager, camera, tapController);
+
+            if (!allergenProfile.HasCompletedFirstLaunch)
+            {
+                allergenPicker.ShowFirstLaunch();
+            }
 
             _ = cameraManager;
         }
