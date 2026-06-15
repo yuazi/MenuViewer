@@ -2,7 +2,10 @@
   "name": "MenuViewer.EditMode.Tests",
   "rootNamespace": "MenuViewer.Tests.EditMode",
   "references": [
-    "MenuViewer.Runtime"
+    "MenuViewer.Runtime",
+    "Unity.InputSystem",
+    "Unity.XR.ARFoundation",
+    "Unity.XR.ARSubsystems"
   ],
   "includePlatforms": [
     "Editor"

@@ -1,6 +1,6 @@
+using System;
 using System.Collections.Generic;
 using MenuViewer.Food;
-using MenuViewer.Ocr;
 using MenuViewer.Overlay;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
@@ -10,42 +10,303 @@ namespace MenuViewer.AR
 {
     public sealed class ArFoodAnchorPresenter : MonoBehaviour
     {
-        [SerializeField] private MenuDetectionPipeline pipeline;
+        public static readonly TrackableType PlacementPlaneMask =
+            TrackableType.PlaneWithinPolygon | TrackableType.PlaneWithinBounds | TrackableType.PlaneWithinInfinity;
+
+        public static readonly TrackableType PlacementCandidateMask =
+            PlacementPlaneMask | TrackableType.PlaneEstimated;
+
+        public const float MinimumPlacementPlaneDimensionMeters = 0.12f;
+        public const float MinimumPlacementPlaneAreaSquareMeters = 0.02f;
+        public const float MaximumPlacementDistanceMeters = 4f;
+        public const float InfinitePlaneBoundsMarginMeters = 0.18f;
+        public const float MeshFallbackMaxDistanceMeters = 3.5f;
+        public const float MeshSurfaceMinimumUpDot = 0.82f;
+
         [SerializeField] private FoodCatalog catalog;
         [SerializeField] private ARRaycastManager raycastManager;
+        [SerializeField] private ARAnchorManager anchorManager;
+        [SerializeField] private ARMeshManager meshManager;
+        [SerializeField] private ArSurfacePlacementController surfacePlacementController;
         [SerializeField] private Camera arCamera;
         [SerializeField] private MenuTapSelectionController tapController;
+        [SerializeField] private float verticalLiftMeters = 0.02f;
+        [SerializeField] private float previewAlpha = 0.38f;
+        [SerializeField] private Color previewReticleColor = new Color(0.1f, 0.6f, 1f, 0.72f);
+        [SerializeField] private Color readyReticleColor = new Color(0.18f, 0.95f, 0.45f, 0.9f);
+        [SerializeField] private bool verboseLogging;
 
         private static readonly List<ARRaycastHit> RaycastHits = new List<ARRaycastHit>();
 
+        private GameObject activeAnchorRoot;
         private GameObject activeView;
         private string activeItemId;
+        private string pendingItemId;
+        private int placedAtFrame = -1;
+        private int pendingSetAtFrame = -1;
+        private bool lastPlacementAttemptMissed;
+        private GameObject previewRoot;
+        private GameObject previewReticle;
+        private GameObject previewView;
+        private string previewItemId;
+        private Material previewReticleMaterial;
+
+        public event Action PlacementChanged;
+        public event Action PendingChanged;
+
+        public bool HasPlacement => activeView != null;
+        public string PendingItemId => pendingItemId;
+        public bool LastPlacementAttemptMissed => pendingItemId != null && lastPlacementAttemptMissed;
+        public bool HasPreview => previewRoot != null && previewRoot.activeSelf;
+        public Func<bool> InputBlocked { get; set; }
+
+        // Screen-space (bottom-left origin) hit test against on-screen UI. Taps that land on
+        // IMGUI controls must not place or remove models — IMGUI reacts on mouse-up while this
+        // presenter reacts on mouse-down, so without this guard a button press also places.
+        public Func<Vector2, bool> TapBlockedAt { get; set; }
 
         public void Configure(
-            MenuDetectionPipeline detectionPipeline,
             FoodCatalog foodCatalog,
             ARRaycastManager arRaycastManager,
             Camera camera,
-            MenuTapSelectionController tapSelectionController = null)
+            MenuTapSelectionController tapSelectionController = null,
+            ARAnchorManager arAnchorManager = null,
+            ARMeshManager arMeshManager = null,
+            ArSurfacePlacementController arSurfacePlacementController = null)
         {
             if (tapController != null)
             {
                 tapController.SelectionChanged -= HandleSelectionChanged;
             }
 
-            pipeline = detectionPipeline;
             catalog = foodCatalog;
             raycastManager = arRaycastManager;
+            anchorManager = arAnchorManager;
+            meshManager = arMeshManager;
+            surfacePlacementController = arSurfacePlacementController;
             arCamera = camera;
             tapController = tapSelectionController;
 
-            ClearView();
+            ClearPlacement();
+            ClearPending();
 
             if (tapController != null)
             {
                 tapController.SelectionChanged += HandleSelectionChanged;
                 HandleSelectionChanged(tapController.Current);
             }
+        }
+
+        public void ClearPlacement()
+        {
+            var wasPresent = activeView != null;
+
+            if (activeAnchorRoot != null)
+            {
+                Destroy(activeAnchorRoot);
+            }
+            else if (activeView != null)
+            {
+                Destroy(activeView);
+            }
+
+            activeAnchorRoot = null;
+            activeView = null;
+            activeItemId = null;
+            placedAtFrame = -1;
+
+            if (wasPresent)
+            {
+                surfacePlacementController?.ClearLocked();
+                LogVerbose("ClearPlacement: destroyed existing placement.");
+                PlacementChanged?.Invoke();
+            }
+        }
+
+        public void ClearPending()
+        {
+            if (pendingItemId == null)
+            {
+                return;
+            }
+
+            pendingItemId = null;
+            lastPlacementAttemptMissed = false;
+            ClearPreview();
+            LogVerbose("ClearPending: pending item cleared.");
+            PendingChanged?.Invoke();
+        }
+
+        public bool TryPlacePending(Pose surfacePose)
+        {
+            if (pendingItemId == null || catalog == null || !catalog.TryGetItem(pendingItemId, out var item))
+            {
+                return false;
+            }
+
+            var itemId = pendingItemId;
+            ClearPlacement();
+
+            activeItemId = itemId;
+            pendingItemId = null;
+            lastPlacementAttemptMissed = false;
+
+            var rotation = ResolveFaceCameraRotation(surfacePose.position);
+            activeAnchorRoot = new GameObject($"AR Anchor ({activeItemId})");
+            activeAnchorRoot.transform.SetPositionAndRotation(surfacePose.position, rotation);
+            activeAnchorRoot.AddComponent<ARAnchor>();
+
+            activeView = CreateView(item);
+            activeView.transform.SetParent(activeAnchorRoot.transform, false);
+            activeView.transform.localPosition = Vector3.up * verticalLiftMeters;
+            activeView.transform.localRotation = Quaternion.identity;
+            activeView.transform.localScale = Vector3.one * item.DefaultScaleMeters;
+
+            SetViewAlpha(activeView, 0.92f);
+            placedAtFrame = Time.frameCount;
+            ClearPreview();
+            surfacePlacementController?.SetLocked(surfacePose);
+
+            LogVerbose(anchorManager == null
+                ? $"TryPlacePending: anchored {activeItemId} at worldPos={surfacePose.position}."
+                : $"TryPlacePending: anchored {activeItemId} with ARAnchorManager present at worldPos={surfacePose.position}.");
+
+            PendingChanged?.Invoke();
+            PlacementChanged?.Invoke();
+            return true;
+        }
+
+        public bool TryPlaceFromRaycastHits(IReadOnlyList<ARRaycastHit> hits)
+        {
+            if (TryResolvePlacementPose(hits, out var placementPose))
+            {
+                return TryPlacePending(placementPose);
+            }
+
+            MarkPlacementAttemptMissed("no stable horizontal placement surface hit.");
+            return false;
+        }
+
+        public static bool IsSupportedPlacementHitType(TrackableType hitType)
+        {
+            return (hitType & PlacementPlaneMask) != 0;
+        }
+
+        public static bool IsUsablePlaneSize(Vector2 size)
+        {
+            var width = Mathf.Abs(size.x);
+            var depth = Mathf.Abs(size.y);
+            return IsFinitePositive(width)
+                && IsFinitePositive(depth)
+                && width >= MinimumPlacementPlaneDimensionMeters
+                && depth >= MinimumPlacementPlaneDimensionMeters
+                && width * depth >= MinimumPlacementPlaneAreaSquareMeters;
+        }
+
+        public static bool IsWithinExpandedPlaneBounds(Vector3 planeLocalPosition, Vector2 planeExtents, float marginMeters = InfinitePlaneBoundsMarginMeters)
+        {
+            var margin = Mathf.Max(0f, marginMeters);
+            var extentX = Mathf.Abs(planeExtents.x);
+            var extentZ = Mathf.Abs(planeExtents.y);
+            return IsFinitePositive(extentX)
+                && IsFinitePositive(extentZ)
+                && Mathf.Abs(planeLocalPosition.x) <= extentX + margin
+                && Mathf.Abs(planeLocalPosition.z) <= extentZ + margin;
+        }
+
+        public static bool IsUsablePlacementPlane(ARPlane plane)
+        {
+            return ArPlaneVisualizationController.IsHorizontalTrackingPlane(plane)
+                && IsUsablePlaneSize(plane.size);
+        }
+
+        public static bool HasTableClassification(ARPlane plane)
+        {
+            return plane != null && (plane.classifications & PlaneClassifications.Table) != 0;
+        }
+
+        // Lower key wins. Hit-type priority dominates; within a tier prefer the plane already
+        // being tracked (hysteresis — keeps the reticle from flickering between overlapping
+        // planes), then ARKit table-classified planes, then the closer hit. Distance is clamped
+        // below the tier steps so it can only break ties.
+        public static float GetPlacementCandidateSortKey(
+            int priority,
+            float distanceMeters,
+            bool isCurrentPlane,
+            bool isTableSurface)
+        {
+            var tieBreaker = Mathf.Clamp(distanceMeters, 0f, 9.9f);
+            return priority * 1000f
+                + (isCurrentPlane ? 0f : 100f)
+                + (isTableSurface ? 0f : 10f)
+                + tieBreaker;
+        }
+
+        public static int GetPlacementHitPriority(TrackableType hitType)
+        {
+            if ((hitType & TrackableType.PlaneWithinPolygon) != 0)
+            {
+                return 0;
+            }
+
+            if ((hitType & TrackableType.PlaneWithinBounds) != 0)
+            {
+                return 1;
+            }
+
+            if ((hitType & TrackableType.PlaneWithinInfinity) != 0)
+            {
+                return 2;
+            }
+
+            return int.MaxValue;
+        }
+
+        public static bool TryResolvePlacementPose(IReadOnlyList<ARRaycastHit> hits, out Pose pose)
+        {
+            pose = default;
+            if (hits == null)
+            {
+                return false;
+            }
+
+            var bestKey = float.PositiveInfinity;
+            var found = false;
+
+            foreach (var hit in hits)
+            {
+                if (!TryGetPlacementHitQuality(hit, out var priority, out var distance))
+                {
+                    continue;
+                }
+
+                var sortKey = GetPlacementCandidateSortKey(
+                    priority,
+                    distance,
+                    isCurrentPlane: false,
+                    isTableSurface: HasTableClassification(hit.trackable as ARPlane));
+                if (found && sortKey >= bestKey)
+                {
+                    continue;
+                }
+
+                pose = hit.pose;
+                bestKey = sortKey;
+                found = true;
+            }
+
+            return found;
+        }
+
+        public static bool IsSupportedMeshSurface(Vector3 normal, float distanceMeters)
+        {
+            if (!IsReasonablePlacementDistance(distanceMeters, MeshFallbackMaxDistanceMeters))
+            {
+                return false;
+            }
+
+            var normalized = normal.sqrMagnitude > 1e-4f ? normal.normalized : Vector3.zero;
+            return normalized.y >= MeshSurfaceMinimumUpDot;
         }
 
         private void OnDestroy()
@@ -55,112 +316,482 @@ namespace MenuViewer.AR
                 tapController.SelectionChanged -= HandleSelectionChanged;
             }
 
-            ClearView();
+            ClearPlacement();
+            ClearPreview();
+        }
+
+        private void Update()
+        {
+            if (activeView == null && activeItemId != null)
+            {
+                LogVerbose($"Update: activeView was destroyed externally (itemId={activeItemId}). Resetting state.");
+                if (activeAnchorRoot != null)
+                {
+                    Destroy(activeAnchorRoot);
+                }
+
+                activeAnchorRoot = null;
+                activeItemId = null;
+                placedAtFrame = -1;
+                surfacePlacementController?.ClearLocked();
+                PlacementChanged?.Invoke();
+            }
+
+            UpdatePendingPreview();
+
+            if (activeView == null && pendingItemId == null)
+            {
+                return;
+            }
+
+            if (arCamera == null)
+            {
+                return;
+            }
+
+            if (Time.frameCount == placedAtFrame)
+            {
+                return;
+            }
+
+            if (InputBlocked != null && InputBlocked())
+            {
+                return;
+            }
+
+            if (!TryGetPrimaryTapDown(out var tapPoint))
+            {
+                return;
+            }
+
+            if (TapBlockedAt != null && TapBlockedAt(tapPoint))
+            {
+                return;
+            }
+
+            if (pendingItemId != null)
+            {
+                if (Time.frameCount != pendingSetAtFrame)
+                {
+                    TryHandleTapToPlace(tapPoint);
+                }
+
+                return;
+            }
+
+            if (activeView != null && TryHandleTapToRemove(tapPoint))
+            {
+                return;
+            }
+        }
+
+        private bool TryHandleTapToPlace(Vector2 tapPoint)
+        {
+            // In the editor there is no AR session; the surface controller supplies a
+            // simulated reticle pose instead, so let the fallback chain run.
+            if (ARSession.state != ARSessionState.SessionTracking && !Application.isEditor)
+            {
+                MarkPlacementAttemptMissed("AR session is not tracking.");
+                return false;
+            }
+
+            // Fallback chain: tap plane raycast → AR mesh raycast → screen-center reticle.
+            if (TryResolveTapRaycastPose(tapPoint, out var pose)
+                || TryResolveMeshFallbackPose(meshManager, arCamera, tapPoint, out pose)
+                || (surfacePlacementController != null && surfacePlacementController.TryGetReadyPose(out pose)))
+            {
+                return TryPlacePending(pose);
+            }
+
+            MarkPlacementAttemptMissed("no stable horizontal placement surface hit.");
+            return false;
+        }
+
+        private bool TryResolveTapRaycastPose(Vector2 tapPoint, out Pose pose)
+        {
+            pose = default;
+            RaycastHits.Clear();
+
+            if (raycastManager == null
+                || raycastManager.subsystem == null
+                || !raycastManager.Raycast(tapPoint, RaycastHits, PlacementCandidateMask))
+            {
+                return false;
+            }
+
+            return TryResolvePlacementPose(RaycastHits, out pose);
+        }
+
+        public bool TryPlaceFromSurfaceState()
+        {
+            if (surfacePlacementController == null)
+            {
+                MarkPlacementAttemptMissed("surface preview is unavailable.");
+                return false;
+            }
+
+            if (!surfacePlacementController.TryGetReadyPose(out var placementPose))
+            {
+                MarkPlacementAttemptMissed("surface preview is not ready.");
+                return false;
+            }
+
+            return TryPlacePending(placementPose);
+        }
+
+        private static bool TryGetPlacementHitQuality(ARRaycastHit hit, out int priority, out float distance)
+        {
+            priority = GetPlacementHitPriority(hit.hitType);
+            distance = ResolveHitDistance(hit);
+
+            if (!IsSupportedPlacementHitType(hit.hitType))
+            {
+                return false;
+            }
+
+            if (!IsReasonablePlacementDistance(distance, MaximumPlacementDistanceMeters))
+            {
+                return false;
+            }
+
+            var plane = hit.trackable as ARPlane;
+            if (plane == null)
+            {
+                return priority != int.MaxValue && (hit.hitType & TrackableType.PlaneWithinInfinity) == 0;
+            }
+
+            if (!IsUsablePlacementPlane(plane))
+            {
+                return false;
+            }
+
+            if ((hit.hitType & TrackableType.PlaneWithinInfinity) == 0)
+            {
+                return priority != int.MaxValue;
+            }
+
+            var localPoint = plane.transform.InverseTransformPoint(hit.pose.position);
+            return IsWithinExpandedPlaneBounds(localPoint, plane.extents);
+        }
+
+        public static bool TryResolveMeshFallbackPose(ARMeshManager manager, Camera camera, Vector2 tapPoint, out Pose pose)
+        {
+            pose = default;
+            if (manager == null || !manager.enabled || camera == null)
+            {
+                return false;
+            }
+
+            var ray = camera.ScreenPointToRay(tapPoint);
+            var meshes = manager.meshes;
+            var found = false;
+            var bestDistance = float.PositiveInfinity;
+            var bestPoint = Vector3.zero;
+            var bestNormal = Vector3.up;
+
+            for (var i = 0; i < meshes.Count; i++)
+            {
+                var meshFilter = meshes[i];
+                if (meshFilter == null || !meshFilter.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                var meshCollider = meshFilter.GetComponent<MeshCollider>();
+                if (meshCollider == null || !meshCollider.enabled)
+                {
+                    continue;
+                }
+
+                if (!meshCollider.Raycast(ray, out var hit, MeshFallbackMaxDistanceMeters)
+                    || !IsSupportedMeshSurface(hit.normal, hit.distance)
+                    || hit.distance >= bestDistance)
+                {
+                    continue;
+                }
+
+                found = true;
+                bestDistance = hit.distance;
+                bestPoint = hit.point;
+                bestNormal = hit.normal;
+            }
+
+            if (!found)
+            {
+                return false;
+            }
+
+            pose = new Pose(bestPoint, ResolveSurfaceRotation(ray.direction, bestNormal));
+            return true;
+        }
+
+        private static Quaternion ResolveSurfaceRotation(Vector3 rayDirection, Vector3 surfaceNormal)
+        {
+            var up = surfaceNormal.sqrMagnitude > 1e-4f ? surfaceNormal.normalized : Vector3.up;
+            var forward = Vector3.ProjectOnPlane(-rayDirection, up);
+            if (forward.sqrMagnitude < 1e-4f)
+            {
+                forward = Vector3.ProjectOnPlane(Vector3.forward, up);
+            }
+
+            if (forward.sqrMagnitude < 1e-4f)
+            {
+                return Quaternion.FromToRotation(Vector3.up, up);
+            }
+
+            return Quaternion.LookRotation(forward.normalized, up);
+        }
+
+        public static float ResolveHitDistance(ARRaycastHit hit)
+        {
+            if (IsFiniteNonNegative(hit.distance))
+            {
+                return hit.distance;
+            }
+
+            return hit.pose.position.magnitude;
+        }
+
+        public static bool IsReasonablePlacementDistance(float distanceMeters, float maxDistanceMeters)
+        {
+            return IsFiniteNonNegative(distanceMeters) && distanceMeters <= maxDistanceMeters;
+        }
+
+        private static bool IsFinitePositive(float value)
+        {
+            return value > 0f && !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private static bool IsFiniteNonNegative(float value)
+        {
+            return value >= 0f && !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private void MarkPlacementAttemptMissed(string reason)
+        {
+            lastPlacementAttemptMissed = true;
+            LogVerbose("Placement missed: " + reason);
+        }
+
+        private static bool TryGetPrimaryTapDown(out Vector2 screenPoint)
+        {
+            if (Input.touchCount > 0)
+            {
+                var touch = Input.GetTouch(0);
+                if (touch.phase == TouchPhase.Began)
+                {
+                    screenPoint = touch.position;
+                    return true;
+                }
+            }
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                screenPoint = Input.mousePosition;
+                return true;
+            }
+
+            screenPoint = default;
+            return false;
+        }
+
+        private bool TryHandleTapToRemove(Vector2 tapPoint)
+        {
+            var ray = arCamera.ScreenPointToRay(tapPoint);
+            if (!Physics.Raycast(ray, out var hit, 25f) || hit.transform == null)
+            {
+                return false;
+            }
+
+            if (hit.transform == activeView.transform || hit.transform.IsChildOf(activeView.transform))
+            {
+                LogVerbose("TryHandleTapToRemove: tap hit active placement.");
+                ClearPlacement();
+                return true;
+            }
+
+            return false;
+        }
+
+        private void UpdatePendingPreview()
+        {
+            if (pendingItemId == null
+                || catalog == null
+                || !catalog.TryGetItem(pendingItemId, out var item)
+                || surfacePlacementController == null)
+            {
+                ClearPreview();
+                return;
+            }
+
+            var state = surfacePlacementController.CurrentState;
+            if (!state.HasPose || state.status == ArSurfaceTrackingStatus.Locked)
+            {
+                SetPreviewVisible(false);
+                return;
+            }
+
+            EnsurePreview(item);
+            SetPreviewVisible(true);
+
+            var rotation = ResolveFaceCameraRotation(state.pose.position);
+            previewRoot.transform.SetPositionAndRotation(state.pose.position, rotation);
+            previewReticle.transform.localPosition = Vector3.up * 0.003f;
+
+            if (previewView != null)
+            {
+                previewView.transform.localPosition = Vector3.up * verticalLiftMeters;
+                previewView.transform.localRotation = Quaternion.identity;
+                previewView.transform.localScale = Vector3.one * item.DefaultScaleMeters;
+            }
+
+            SetReticleColor(state.status == ArSurfaceTrackingStatus.Ready ? readyReticleColor : previewReticleColor);
+        }
+
+        private void EnsurePreview(FoodItemDefinition item)
+        {
+            if (previewRoot == null)
+            {
+                previewRoot = new GameObject("AR Placement Preview");
+                previewReticle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                previewReticle.name = "AR Placement Reticle";
+                previewReticle.transform.SetParent(previewRoot.transform, false);
+                previewReticle.transform.localScale = new Vector3(0.18f, 0.004f, 0.18f);
+                var collider = previewReticle.GetComponent<Collider>();
+                if (collider != null)
+                {
+                    Destroy(collider);
+                }
+            }
+
+            if (previewView != null && previewItemId == item.Id)
+            {
+                return;
+            }
+
+            if (previewView != null)
+            {
+                Destroy(previewView);
+            }
+
+            previewItemId = item.Id;
+            previewView = CreateView(item);
+            previewView.name = item.DisplayName + " AR Preview";
+            previewView.transform.SetParent(previewRoot.transform, false);
+            DisableColliders(previewView);
+            SetViewAlpha(previewView, previewAlpha);
+        }
+
+        private void SetPreviewVisible(bool visible)
+        {
+            if (previewRoot != null && previewRoot.activeSelf != visible)
+            {
+                previewRoot.SetActive(visible);
+            }
+        }
+
+        private void ClearPreview()
+        {
+            if (previewRoot != null)
+            {
+                Destroy(previewRoot);
+            }
+
+            if (previewReticleMaterial != null)
+            {
+                Destroy(previewReticleMaterial);
+            }
+
+            previewRoot = null;
+            previewReticle = null;
+            previewView = null;
+            previewItemId = null;
+            previewReticleMaterial = null;
+        }
+
+        private void SetReticleColor(Color color)
+        {
+            if (previewReticle == null)
+            {
+                return;
+            }
+
+            if (previewReticleMaterial == null)
+            {
+                previewReticleMaterial = CreateTransparentMaterial(color);
+                var renderer = previewReticle.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    renderer.sharedMaterial = previewReticleMaterial;
+                }
+            }
+
+            previewReticleMaterial.color = color;
+        }
+
+        private static void DisableColliders(GameObject root)
+        {
+            var colliders = root.GetComponentsInChildren<Collider>();
+            foreach (var collider in colliders)
+            {
+                collider.enabled = false;
+            }
         }
 
         private void HandleSelectionChanged(MenuTapSelectionController.TapSelection? selection)
         {
+            // Selection loss (idle timeout while the camera pans to the table, tap on empty
+            // space, card close) must NOT cancel an armed placement — the user is mid-flow.
+            // Pending is replaced by a new dish selection, consumed by placement, or
+            // cancelled explicitly via ClearPending().
             if (!selection.HasValue || !selection.Value.hasItem)
             {
-                ClearView();
                 return;
             }
 
             var match = selection.Value.match;
-            if (catalog == null || !catalog.TryGetItem(match.itemId, out var item))
+            if (catalog == null || !catalog.TryGetItem(match.itemId, out _))
             {
-                ClearView();
                 return;
             }
 
-            if (activeView == null || activeItemId != match.itemId)
+            if (activeView != null && activeItemId == match.itemId)
             {
-                ClearView();
-                activeView = CreateView(item);
-                activeItemId = match.itemId;
+                return;
             }
 
-            var pose = ResolvePose(match);
-            activeView.transform.SetPositionAndRotation(pose.position, pose.rotation);
-            activeView.transform.localScale = Vector3.one * item.DefaultScaleMeters * 0.45f;
-            SetViewAlpha(activeView, 0.92f);
+            if (pendingItemId == match.itemId)
+            {
+                return;
+            }
+
+            LogVerbose($"HandleSelectionChanged: pending={match.itemId} ARSession.state={ARSession.state}");
+            pendingItemId = match.itemId;
+            pendingSetAtFrame = Time.frameCount;
+            lastPlacementAttemptMissed = false;
+            PendingChanged?.Invoke();
         }
 
-        private void ClearView()
+        private Quaternion ResolveFaceCameraRotation(Vector3 modelWorldPosition)
         {
-            if (activeView != null)
+            if (arCamera == null)
             {
-                Destroy(activeView);
+                return Quaternion.identity;
             }
 
-            activeView = null;
-            activeItemId = null;
-        }
-
-        private Pose ResolvePose(FoodMatch match)
-        {
-            var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
-            var rect = OcrScreenRectMapper.NormalizedToScreenRect(match.normalizedRect, Screen.width, Screen.height, status);
-            var screenCenter = new Vector2(rect.center.x, Screen.height - rect.center.y);
-
-            if (raycastManager != null
-                && raycastManager.Raycast(screenCenter, RaycastHits, TrackableType.PlaneWithinPolygon))
+            var toCamera = arCamera.transform.position - modelWorldPosition;
+            toCamera.y = 0f;
+            if (toCamera.sqrMagnitude < 1e-4f)
             {
-                return RaycastHits[0].pose;
+                return Quaternion.identity;
             }
 
-            if (arCamera != null)
-            {
-                var viewportPoint = new Vector3(screenCenter.x / Screen.width, screenCenter.y / Screen.height, 1.6f);
-                var worldPoint = arCamera.ViewportToWorldPoint(viewportPoint);
-                return new Pose(worldPoint, Quaternion.LookRotation(worldPoint - arCamera.transform.position, Vector3.up));
-            }
-
-            return new Pose(Vector3.forward, Quaternion.identity);
+            return Quaternion.LookRotation(toCamera, Vector3.up);
         }
 
         private static GameObject CreateView(FoodItemDefinition item)
         {
-            if (item.ModelPrefab != null)
-            {
-                return Instantiate(item.ModelPrefab);
-            }
-
-            var root = new GameObject(item.DisplayName + " AR View");
-            var plate = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            plate.name = "Plate";
-            plate.transform.SetParent(root.transform, false);
-            plate.transform.localScale = new Vector3(1.45f, 0.08f, 1.45f);
-            ApplyColor(plate, new Color(0.94f, 0.92f, 0.86f));
-
-            var food = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            food.name = "Food Placeholder";
-            food.transform.SetParent(root.transform, false);
-            food.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-            food.transform.localScale = new Vector3(1f, 0.34f, 1f);
-            ApplyColor(food, ColorFromId(item.Id));
-
-            var labelObject = new GameObject("Label");
-            labelObject.transform.SetParent(root.transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, 0.55f, 0f);
-            var text = labelObject.AddComponent<TextMesh>();
-            text.text = item.DisplayName;
-            text.anchor = TextAnchor.MiddleCenter;
-            text.alignment = TextAlignment.Center;
-            text.characterSize = 0.16f;
-            text.color = Color.black;
-
-            return root;
-        }
-
-        private static void ApplyColor(GameObject target, Color color)
-        {
-            var renderer = target.GetComponent<Renderer>();
-            if (renderer != null)
-            {
-                renderer.material.color = color;
-                ConfigureTransparentMaterial(renderer.material);
-            }
+            return ProceduralFoodModelFactory.CreateView(item);
         }
 
         private static void SetViewAlpha(GameObject view, float alpha)
@@ -184,6 +815,18 @@ namespace MenuViewer.AR
             }
         }
 
+        public static Material CreateTransparentMaterial(Color color)
+        {
+            var shader = Shader.Find("Sprites/Default");
+            var material = new Material(shader)
+            {
+                color = color,
+                renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent,
+            };
+            ConfigureTransparentMaterial(material);
+            return material;
+        }
+
         private static void ConfigureTransparentMaterial(Material material)
         {
             if (material == null)
@@ -200,11 +843,12 @@ namespace MenuViewer.AR
             material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
         }
 
-        private static Color ColorFromId(string id)
+        private void LogVerbose(string message)
         {
-            var hash = string.IsNullOrEmpty(id) ? 0 : id.GetHashCode();
-            var hue = Mathf.Abs(hash % 360) / 360f;
-            return Color.HSVToRGB(hue, 0.55f, 0.9f);
+            if (verboseLogging)
+            {
+                Debug.Log("[ArFoodAnchorPresenter] " + message);
+            }
         }
     }
 }

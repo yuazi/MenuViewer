@@ -18,6 +18,9 @@ namespace MenuViewer.Food
         private IReadOnlyList<FoodMatch> currentCandidateMatches = Array.Empty<FoodMatch>();
         private IReadOnlyList<FoodMatch> currentStableMatches = Array.Empty<FoodMatch>();
         private OcrRecognitionResult currentOcrStatus;
+        private double stabilizerClock;
+        private double stabilizerClockSetAtRealtime;
+        private bool hasStabilizerClock;
 
         public event Action<IReadOnlyList<FoodMatch>> CandidateMatchesUpdated;
         public event Action<IReadOnlyList<FoodMatch>> StableMatchesUpdated;
@@ -51,6 +54,7 @@ namespace MenuViewer.Food
             currentCandidateMatches = Array.Empty<FoodMatch>();
             currentStableMatches = Array.Empty<FoodMatch>();
             currentOcrStatus = default;
+            hasStabilizerClock = false;
 
             if (ocrService != null)
             {
@@ -78,12 +82,16 @@ namespace MenuViewer.Food
                 return;
             }
 
-            var stable = stabilizer.Update(null, Time.realtimeSinceStartupAsDouble);
-            if (!ReferenceEquals(stable, currentStableMatches))
-            {
-                currentStableMatches = stable;
-                StableMatchesUpdated?.Invoke(currentStableMatches);
-            }
+            // Drives the stabilizer's fade-out tick each frame even when no new OCR arrives.
+            // OCR line timestamps and Time.realtimeSinceStartupAsDouble are not guaranteed to
+            // share an epoch, so advance the last OCR 'now' by elapsed real time rather than
+            // mixing the two clocks (which would expire every track instantly).
+            var realNow = Time.realtimeSinceStartupAsDouble;
+            var now = hasStabilizerClock
+                ? stabilizerClock + (realNow - stabilizerClockSetAtRealtime)
+                : realNow;
+            currentStableMatches = stabilizer.Update(null, now);
+            StableMatchesUpdated?.Invoke(currentStableMatches);
         }
 
         private void OnDestroy()
@@ -123,6 +131,9 @@ namespace MenuViewer.Food
             }
 
             var now = lines != null && lines.Count > 0 ? lines[0].timestamp : Time.realtimeSinceStartupAsDouble;
+            stabilizerClock = now;
+            stabilizerClockSetAtRealtime = Time.realtimeSinceStartupAsDouble;
+            hasStabilizerClock = true;
             var rawMatches = matcher.Match(lines, catalog);
             currentCandidateMatches = rawMatches;
             CandidateMatchesUpdated?.Invoke(currentCandidateMatches);

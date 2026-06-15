@@ -2,9 +2,12 @@
   "name": "MenuViewer.Runtime",
   "rootNamespace": "MenuViewer",
   "references": [
+    "Unity.InputSystem",
     "Unity.XR.ARFoundation",
+    "Unity.XR.ARKit",
     "Unity.XR.ARSubsystems",
-    "Unity.XR.CoreUtils"
+    "Unity.XR.CoreUtils",
+    "Unity.XR.Management"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -17,6 +17,8 @@ namespace MenuViewer.Overlay
             public FoodMatch match;
             public bool isLowConfidence;
             public bool hasItem;
+            // Screen-space (bottom-left origin), captured at the moment of the tap.
+            public Vector2 screenTapPoint;
         }
 
         [SerializeField] private MenuDetectionPipeline pipeline;
@@ -26,6 +28,10 @@ namespace MenuViewer.Overlay
         private double lastSeenTime;
 
         public Func<bool> InputBlocked { get; set; }
+
+        // GUI-space (top-left origin) hit test against on-screen UI; taps on IMGUI controls
+        // must not select or clear the OCR line behind them.
+        public Func<Vector2, bool> TapBlockedAt { get; set; }
 
         public event Action<TapSelection?> SelectionChanged;
         public TapSelection? Current => current;
@@ -88,7 +94,10 @@ namespace MenuViewer.Overlay
                 return;
             }
 
-            ApplySelection(hit.Value, candidates, activeCatalog, now);
+            // Convert GUI (top-left) to screen (bottom-left) so the presenter can pass it
+            // straight to ARRaycastManager without re-flipping.
+            var screenTapPoint = new Vector2(guiPosition.x, screenHeight - guiPosition.y);
+            ApplySelection(hit.Value, candidates, activeCatalog, now, screenTapPoint);
         }
 
         public void HandleFrameUpdate(IReadOnlyList<RecognizedTextLine> lines, double now)
@@ -145,7 +154,8 @@ namespace MenuViewer.Overlay
             RecognizedTextLine line,
             IReadOnlyList<FoodMatch> candidates,
             FoodCatalog activeCatalog,
-            double now)
+            double now,
+            Vector2 screenTapPoint)
         {
             FoodMatch resolved;
             bool isLowConfidence;
@@ -183,7 +193,8 @@ namespace MenuViewer.Overlay
             {
                 match = resolved,
                 isLowConfidence = isLowConfidence,
-                hasItem = hasItem
+                hasItem = hasItem,
+                screenTapPoint = screenTapPoint
             };
             lastSeenTime = now;
             SelectionChanged?.Invoke(current);
@@ -218,9 +229,9 @@ namespace MenuViewer.Overlay
 
             if (InputBlocked != null && InputBlocked()) return;
 
-            if (Input.GetMouseButtonDown(0))
+            if (TryGetPrimaryGuiTap(out var guiPosition)
+                && (TapBlockedAt == null || !TapBlockedAt(guiPosition)))
             {
-                var guiPosition = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
                 HandleTap(
                     guiPosition,
                     Screen.width,
@@ -233,6 +244,28 @@ namespace MenuViewer.Overlay
             }
 
             HandleFrameUpdate(pipeline != null ? pipeline.CurrentRawLines : null, now);
+        }
+
+        private static bool TryGetPrimaryGuiTap(out Vector2 guiPosition)
+        {
+            if (Input.touchCount > 0)
+            {
+                var touch = Input.GetTouch(0);
+                if (touch.phase == TouchPhase.Began)
+                {
+                    guiPosition = new Vector2(touch.position.x, Screen.height - touch.position.y);
+                    return true;
+                }
+            }
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                guiPosition = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
+                return true;
+            }
+
+            guiPosition = default;
+            return false;
         }
 
         private static float OverlapFraction(Rect a, Rect b)
