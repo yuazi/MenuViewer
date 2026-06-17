@@ -38,9 +38,16 @@ namespace MenuViewer.AR
 
         private static readonly List<ARRaycastHit> RaycastHits = new List<ARRaycastHit>();
 
+        public const float MinScaleMultiplier = 0.2f;
+        public const float MaxScaleMultiplier = 5f;
+        public const float ScrollWheelScaleSpeed = 0.1f;
+
         private GameObject activeAnchorRoot;
         private GameObject activeView;
         private string activeItemId;
+        private float activeBaseScale;
+        private float activeScaleMultiplier = 1f;
+        private float lastPinchDistance = -1f;
         private string pendingItemId;
         private int placedAtFrame = -1;
         private int pendingSetAtFrame = -1;
@@ -113,6 +120,9 @@ namespace MenuViewer.AR
             activeAnchorRoot = null;
             activeView = null;
             activeItemId = null;
+            activeBaseScale = 0f;
+            activeScaleMultiplier = 1f;
+            lastPinchDistance = -1f;
             placedAtFrame = -1;
 
             if (wasPresent)
@@ -150,6 +160,9 @@ namespace MenuViewer.AR
             activeItemId = itemId;
             pendingItemId = null;
             lastPlacementAttemptMissed = false;
+            activeBaseScale = item.DefaultScaleMeters;
+            activeScaleMultiplier = 1f;
+            lastPinchDistance = -1f;
 
             var rotation = ResolveFaceCameraRotation(surfacePose.position);
             activeAnchorRoot = new GameObject($"AR Anchor ({activeItemId})");
@@ -160,7 +173,7 @@ namespace MenuViewer.AR
             activeView.transform.SetParent(activeAnchorRoot.transform, false);
             activeView.transform.localPosition = Vector3.up * verticalLiftMeters;
             activeView.transform.localRotation = Quaternion.identity;
-            activeView.transform.localScale = Vector3.one * item.DefaultScaleMeters;
+            activeView.transform.localScale = Vector3.one * activeBaseScale;
 
             SetViewAlpha(activeView, 0.92f);
             placedAtFrame = Time.frameCount;
@@ -332,11 +345,15 @@ namespace MenuViewer.AR
 
                 activeAnchorRoot = null;
                 activeItemId = null;
+                activeBaseScale = 0f;
+                activeScaleMultiplier = 1f;
+                lastPinchDistance = -1f;
                 placedAtFrame = -1;
                 surfacePlacementController?.ClearLocked();
                 PlacementChanged?.Invoke();
             }
 
+            UpdatePinchScale();
             UpdatePendingPreview();
 
             if (activeView == null && pendingItemId == null)
@@ -383,6 +400,54 @@ namespace MenuViewer.AR
             {
                 return;
             }
+        }
+
+        private void UpdatePinchScale()
+        {
+            if (activeView == null)
+            {
+                lastPinchDistance = -1f;
+                return;
+            }
+
+            float scaleDelta = 0f;
+
+#if UNITY_EDITOR
+            var scroll = Input.GetAxis("Mouse ScrollWheel");
+            if (Mathf.Abs(scroll) > 0f)
+            {
+                scaleDelta = scroll * ScrollWheelScaleSpeed;
+            }
+#else
+            if (Input.touchCount == 2)
+            {
+                var t0 = Input.GetTouch(0);
+                var t1 = Input.GetTouch(1);
+                var currentDistance = Vector2.Distance(t0.position, t1.position);
+
+                if (lastPinchDistance > 0f)
+                {
+                    scaleDelta = (currentDistance - lastPinchDistance) / Screen.dpi;
+                }
+
+                lastPinchDistance = currentDistance;
+            }
+            else
+            {
+                lastPinchDistance = -1f;
+            }
+#endif
+
+            if (scaleDelta == 0f)
+            {
+                return;
+            }
+
+            activeScaleMultiplier = Mathf.Clamp(
+                activeScaleMultiplier + scaleDelta,
+                MinScaleMultiplier,
+                MaxScaleMultiplier);
+            activeView.transform.localScale = Vector3.one * (activeBaseScale * activeScaleMultiplier);
         }
 
         private bool TryHandleTapToPlace(Vector2 tapPoint)
