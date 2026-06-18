@@ -263,6 +263,40 @@ namespace MenuViewer.Overlay
             var hintY = (Screen.height / scale) - bottomInsetGui - hintHeight - ScreenMargin;
             var rect = new Rect((logicalW - hintWidth) * 0.5f, hintY, hintWidth, hintHeight);
 
+            // Plane detection only starts once the user presses "Scan table" — pressing it while
+            // still looking at the menu would let ARKit fold the menu sheet into the table plane.
+            // So until armed, show a prompt to move the camera over the table first instead of
+            // the usual surface-tracking status.
+            if (!foodAnchorPresenter.IsScanArmed)
+            {
+                DrawFadedBox(
+                    rect,
+                    $"Point the camera at the table for {item.DisplayName}.",
+                    0.9f,
+                    new Color(0.05f, 0.4f, 0.7f, 0.95f),
+                    badgeStyle);
+                RegisterBlockingRect(rect, scale);
+
+                var scanRect = new Rect(rect.xMax + 8f, rect.y, 96f, hintHeight);
+                DrawFadedBox(scanRect, string.Empty, 0.9f, new Color(0.12f, 0.55f, 0.2f, 0.95f), badgeStyle);
+                if (GUI.Button(scanRect, "Scan table", panelButtonStyle))
+                {
+                    foodAnchorPresenter.BeginSurfaceScan();
+                }
+                RegisterBlockingRect(scanRect, scale);
+
+                var cancelRectBeforeScan = new Rect(scanRect.xMax + 8f, rect.y, 76f, hintHeight);
+                DrawFadedBox(cancelRectBeforeScan, string.Empty, 0.9f, new Color(0.45f, 0.1f, 0.1f, 0.95f), badgeStyle);
+                if (GUI.Button(cancelRectBeforeScan, "Cancel", panelButtonStyle))
+                {
+                    foodAnchorPresenter.ClearPending();
+                }
+                RegisterBlockingRect(cancelRectBeforeScan, scale);
+
+                GUI.matrix = prevMatrix;
+                return;
+            }
+
             var planeStatus = planeVisualizationController != null
                 ? planeVisualizationController.CurrentStatus
                 : ArPlaneDetectionStatus.NoPlaneFound;

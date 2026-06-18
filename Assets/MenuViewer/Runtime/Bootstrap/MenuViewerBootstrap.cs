@@ -38,7 +38,11 @@ namespace MenuViewer.Bootstrap
             var origin = originObject.AddComponent<XROrigin>();
             var raycastManager = originObject.AddComponent<ARRaycastManager>();
             var planeManager = originObject.AddComponent<ARPlaneManager>();
-            planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal;
+            // Detection stays off until the user presses "Scan table" (ArFoodAnchorPresenter.
+            // BeginSurfaceScan); ArPlaneVisualizationController.ApplyDetectionMode turns it on at
+            // that point so the table plane isn't tainted by planes formed while the camera is
+            // still aimed at the menu sheet during scanning/selection.
+            planeManager.requestedDetectionMode = PlaneDetectionMode.None;
             var anchorManager = originObject.AddComponent<ARAnchorManager>();
             var planeVisualizer = originObject.AddComponent<ArPlaneVisualizationController>();
             planeVisualizer.Configure(planeManager);

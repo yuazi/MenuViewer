@@ -95,6 +95,7 @@ namespace MenuViewer.AR
                 planeManager.trackablesChanged.AddListener(HandlePlanesChanged);
             }
 
+            ApplyDetectionMode();
             ApplyVisibilityAll();
         }
 
@@ -126,11 +127,32 @@ namespace MenuViewer.AR
 
             placementPending = pending;
             hasPlacement = placed;
+            ApplyDetectionMode();
             ApplyVisibilityAll();
+        }
+
+        // Plane detection stays off until the user explicitly arms the table scan (see
+        // ArFoodAnchorPresenter.BeginSurfaceScan), not merely once a menu item is selected.
+        // The camera is still aimed at the menu the instant a dish is picked, so detection must
+        // wait for the user's own confirmation that the camera is now over the table — otherwise
+        // ARKit can fold the menu sheet into the table's plane, leaving it tilted.
+        private void ApplyDetectionMode()
+        {
+            if (planeManager == null)
+            {
+                return;
+            }
+
+            var shouldDetect = hasPlacement || (anchorPresenter != null && anchorPresenter.IsScanArmed);
+            planeManager.requestedDetectionMode = shouldDetect ? PlaneDetectionMode.Horizontal : PlaneDetectionMode.None;
         }
 
         private void HandlePlacementStateChanged()
         {
+            // ApplyDetectionMode also depends on IsScanArmed, which can flip (BeginSurfaceScan)
+            // without placementPending/hasPlacement changing, so it can't rely solely on
+            // SetPlacementState's early-return-on-no-change path below.
+            ApplyDetectionMode();
             SetPlacementState(
                 anchorPresenter != null && anchorPresenter.PendingItemId != null,
                 anchorPresenter != null && anchorPresenter.HasPlacement);

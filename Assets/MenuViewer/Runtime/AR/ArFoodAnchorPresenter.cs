@@ -49,6 +49,7 @@ namespace MenuViewer.AR
         private float activeScaleMultiplier = 1f;
         private float lastPinchDistance = -1f;
         private string pendingItemId;
+        private bool scanArmed;
         private int placedAtFrame = -1;
         private int pendingSetAtFrame = -1;
         private bool lastPlacementAttemptMissed;
@@ -63,6 +64,10 @@ namespace MenuViewer.AR
 
         public bool HasPlacement => activeView != null;
         public string PendingItemId => pendingItemId;
+        // True once the user has explicitly asked to scan for the table (see BeginSurfaceScan).
+        // Plane detection and tap-to-place only activate after this, so the camera being aimed
+        // at the menu while the dish is merely selected can never seed a bad table plane.
+        public bool IsScanArmed => scanArmed;
         public bool LastPlacementAttemptMissed => pendingItemId != null && lastPlacementAttemptMissed;
         public bool HasPreview => previewRoot != null && previewRoot.activeSelf;
         public Func<bool> InputBlocked { get; set; }
@@ -141,10 +146,29 @@ namespace MenuViewer.AR
             }
 
             pendingItemId = null;
+            scanArmed = false;
             lastPlacementAttemptMissed = false;
             ClearPreview();
             LogVerbose("ClearPending: pending item cleared.");
             PendingChanged?.Invoke();
+        }
+
+        // Explicit user action (a "Scan table" button) that starts plane detection and allows
+        // tap-to-place. Required because the camera is still pointed at the menu the instant a
+        // dish is selected — arming immediately on selection let ARKit fold the menu sheet into
+        // the table's plane, leaving it tilted. The user only presses this once they've actually
+        // moved the camera over the table.
+        public bool BeginSurfaceScan()
+        {
+            if (pendingItemId == null || scanArmed)
+            {
+                return false;
+            }
+
+            scanArmed = true;
+            LogVerbose($"BeginSurfaceScan: armed surface scan for {pendingItemId}.");
+            PendingChanged?.Invoke();
+            return true;
         }
 
         public bool TryPlacePending(Pose surfacePose)
@@ -159,6 +183,7 @@ namespace MenuViewer.AR
 
             activeItemId = itemId;
             pendingItemId = null;
+            scanArmed = false;
             lastPlacementAttemptMissed = false;
             activeBaseScale = item.DefaultScaleMeters;
             activeScaleMultiplier = 1f;
@@ -388,7 +413,11 @@ namespace MenuViewer.AR
 
             if (pendingItemId != null)
             {
-                if (Time.frameCount != pendingSetAtFrame)
+                // Taps don't place anything until the user explicitly starts the table scan
+                // (see BeginSurfaceScan) — otherwise a tap right after selecting the dish, while
+                // the camera is still aimed at the menu, could place using whatever surface the
+                // mesh fallback finds there.
+                if (scanArmed && Time.frameCount != pendingSetAtFrame)
                 {
                     TryHandleTapToPlace(tapPoint);
                 }
@@ -886,6 +915,7 @@ namespace MenuViewer.AR
 
             LogVerbose($"HandleSelectionChanged: pending={match.itemId} ARSession.state={ARSession.state}");
             pendingItemId = match.itemId;
+            scanArmed = false;
             pendingSetAtFrame = Time.frameCount;
             lastPlacementAttemptMissed = false;
             PendingChanged?.Invoke();
