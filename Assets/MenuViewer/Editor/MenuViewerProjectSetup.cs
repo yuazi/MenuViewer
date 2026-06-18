@@ -41,6 +41,14 @@ namespace MenuViewer.Editor
             // leaving every device pose rolled 90° relative to the portrait projection —
             // AR content then swings around the view axis instead of sticking to surfaces.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            // Disallow every other orientation so the lock is airtight regardless of how
+            // fast a device boots the AR session — a stray allowed rotation lets faster
+            // phones / newer iOS settle into a non-portrait orientation and roll all 3D
+            // content 90° while the camera feed (display-matrix path) stays upright.
+            PlayerSettings.allowedAutorotateToPortrait = true;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
             SetRequiresArKitSupport();
             // Everything in this app is generated at runtime, so no scene asset references
             // the Standard shader and Unity would strip it — primitives (food models) then

@@ -158,6 +158,18 @@ namespace MenuViewer.Tests.EditMode
         }
 
         [Test]
+        public void SensorToScreenRotation_UnknownOrAutoRotation_FallsBackToPortrait()
+        {
+            // iOS reports Unknown transiently before the window settles at launch; the app is
+            // portrait-locked, so these must yield the Portrait roll, not identity. Leaving
+            // identity here rolls all 3D content 90° on devices that lose the launch race.
+            var portrait = ArCameraPoseDriver.SensorToScreenRotation(ScreenOrientation.Portrait);
+            Assert.Less(Quaternion.Angle(
+                ArCameraPoseDriver.SensorToScreenRotation(ScreenOrientation.AutoRotation),
+                portrait), 1e-3f);
+        }
+
+        [Test]
         public void ShouldRequestOptionalArCapability_SupportedOrUnknown_AllowsRuntimeRequest()
         {
             Assert.IsTrue(MenuViewerBootstrap.ShouldRequestOptionalArCapability(Supported.Supported));

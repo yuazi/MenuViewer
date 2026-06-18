@@ -71,9 +71,16 @@ namespace MenuViewer.AR
                     return Quaternion.Euler(0f, 0f, -90f);
                 case ScreenOrientation.LandscapeLeft:
                     return Quaternion.Euler(0f, 0f, 180f);
-                default:
+                case ScreenOrientation.LandscapeRight:
                     // LandscapeRight is the sensor's native frame.
                     return Quaternion.identity;
+                default:
+                    // Unknown / AutoRotation: iOS reports these transiently before the
+                    // window settles at launch. The app is locked to Portrait, so fall
+                    // back to the Portrait roll instead of identity — leaving identity
+                    // here renders all 3D content rolled 90° on devices that lose the
+                    // launch-time orientation-settle race (e.g. faster phones / newer iOS).
+                    return Quaternion.Euler(0f, 0f, 90f);
             }
         }
     }
