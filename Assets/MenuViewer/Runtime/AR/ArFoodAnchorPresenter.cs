@@ -376,7 +376,7 @@ namespace MenuViewer.AR
                 return;
             }
 
-            if (!TryGetPrimaryTapDown(out var tapPoint))
+            if (!TryConsumeTap(out var tapPoint))
             {
                 return;
             }
@@ -638,25 +638,79 @@ namespace MenuViewer.AR
             LogVerbose("Placement missed: " + reason);
         }
 
-        private static bool TryGetPrimaryTapDown(out Vector2 screenPoint)
+        public const float TapMaxDurationSeconds = 0.35f;
+        public const float TapMaxMovementPixels = 24f;
+
+        private int trackedTapFingerId = -1;
+        private Vector2 trackedTapStartPosition;
+        private float trackedTapStartTime;
+
+        // A single finger's Began phase cannot be treated as a tap immediately: a pinch gesture
+        // also starts with one finger landing slightly before the second. Acting on Began alone
+        // (the old behaviour) deleted the placed model the instant the first pinch finger touched
+        // it. Instead, track the finger and only resolve it as a tap once it lifts (Ended) within
+        // a short time/movement budget, and only while it remains the sole touch the whole way
+        // through — a second finger joining (touchCount > 1) invalidates it so pinch-to-scale can
+        // take over.
+        private bool TryConsumeTap(out Vector2 tapPoint)
         {
-            if (Input.touchCount > 0)
+            tapPoint = default;
+
+            if (Input.touchCount == 0)
             {
-                var touch = Input.GetTouch(0);
-                if (touch.phase == TouchPhase.Began)
+                trackedTapFingerId = -1;
+                if (Input.GetMouseButtonDown(0))
                 {
-                    screenPoint = touch.position;
+                    tapPoint = Input.mousePosition;
                     return true;
                 }
+
+                return false;
             }
 
-            if (Input.GetMouseButtonDown(0))
+            if (Input.touchCount > 1)
             {
-                screenPoint = Input.mousePosition;
+                trackedTapFingerId = -1;
+                return false;
+            }
+
+            var touch = Input.GetTouch(0);
+
+            if (touch.phase == TouchPhase.Began)
+            {
+                trackedTapFingerId = touch.fingerId;
+                trackedTapStartPosition = touch.position;
+                trackedTapStartTime = Time.unscaledTime;
+                return false;
+            }
+
+            if (trackedTapFingerId != touch.fingerId)
+            {
+                return false;
+            }
+
+            if (touch.phase == TouchPhase.Canceled)
+            {
+                trackedTapFingerId = -1;
+                return false;
+            }
+
+            var elapsed = Time.unscaledTime - trackedTapStartTime;
+            var moved = Vector2.Distance(touch.position, trackedTapStartPosition);
+
+            if (elapsed > TapMaxDurationSeconds || moved > TapMaxMovementPixels)
+            {
+                trackedTapFingerId = -1;
+                return false;
+            }
+
+            if (touch.phase == TouchPhase.Ended)
+            {
+                trackedTapFingerId = -1;
+                tapPoint = trackedTapStartPosition;
                 return true;
             }
 
-            screenPoint = default;
             return false;
         }
 
