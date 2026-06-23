@@ -935,7 +935,7 @@ namespace MenuViewer.AR
                 return Quaternion.identity;
             }
 
-            return Quaternion.LookRotation(toCamera, Vector3.up);
+            return Quaternion.LookRotation(-toCamera, Vector3.up);
         }
 
         private static GameObject CreateView(FoodItemDefinition item)

@@ -24,6 +24,14 @@ namespace MenuViewer.Bootstrap
 
             var catalog = DemoFoodCatalogFactory.CreateCatalog();
 
+            var lightObject = new GameObject("Directional Light");
+            Object.DontDestroyOnLoad(lightObject);
+            var light = lightObject.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = Color.white;
+            light.intensity = 1.2f;
+            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
             var arSessionObject = new GameObject("AR Session");
             var arSession = arSessionObject.AddComponent<ARSession>();
             arSession.matchFrameRateRequested = true;
