@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using MenuViewer.AR;
 using MenuViewer.Food;
 using MenuViewer.Ocr;
 using UnityEngine;
@@ -22,6 +23,9 @@ namespace MenuViewer.Overlay
         [SerializeField] private FoodCatalog catalog;
         [SerializeField] private MenuTapSelectionController tapController;
         [SerializeField] private AllergenPickerOverlay allergenPicker;
+        [SerializeField] private ArFoodAnchorPresenter foodAnchorPresenter;
+        [SerializeField] private ArPlaneVisualizationController planeVisualizationController;
+        [SerializeField] private ArSurfacePlacementController surfacePlacementController;
 
         private IReadOnlyList<FoodMatch> stableMatches = new List<FoodMatch>();
         private IReadOnlyList<FoodMatch> candidateMatches = new List<FoodMatch>();
@@ -41,15 +45,26 @@ namespace MenuViewer.Overlay
         private GUIStyle iconButtonStyle;
         private Texture2D pixelTexture;
         private readonly Dictionary<string, Texture2D> placeholderTextures = new Dictionary<string, Texture2D>();
+        // Pixel-space (GUI top-left origin) rects of interactive controls drawn last repaint.
+        private readonly List<Rect> blockingUiRects = new List<Rect>();
 
         public bool ShowCalories { get; set; } = true;
         public bool ShowAllergies { get; set; } = true;
         public bool HighlightVegetarianVegan { get; set; } = true;
         public bool ShowDebugBoxes { get; set; }
+        public bool ShowArPlanes { get; set; } = true;
 
         public UserAllergenProfile MyAllergens => myAllergens;
 
-        public void Configure(MenuDetectionPipeline detectionPipeline, FoodCatalog foodCatalog, MenuTapSelectionController tapSelectionController = null, UserAllergenProfile allergenProfile = null, AllergenPickerOverlay picker = null)
+        public void Configure(
+            MenuDetectionPipeline detectionPipeline,
+            FoodCatalog foodCatalog,
+            MenuTapSelectionController tapSelectionController = null,
+            UserAllergenProfile allergenProfile = null,
+            AllergenPickerOverlay picker = null,
+            ArFoodAnchorPresenter anchorPresenter = null,
+            ArPlaneVisualizationController planeVisualizer = null,
+            ArSurfacePlacementController surfaceController = null)
         {
             if (pipeline != null)
             {
@@ -90,6 +105,36 @@ namespace MenuViewer.Overlay
 
             myAllergens = allergenProfile ?? new UserAllergenProfile();
             allergenPicker = picker;
+            foodAnchorPresenter = anchorPresenter;
+            planeVisualizationController = planeVisualizer;
+            surfacePlacementController = surfaceController;
+            ApplyPlaneVisibilityAll();
+        }
+
+        // Restores the first-launch experience for live demos: clears the saved allergen
+        // profile and first-launch flag, removes any AR placement/pending selection, and
+        // reopens the onboarding allergen picker exactly as on a fresh install.
+        public void ResetForDemo()
+        {
+            myAllergens?.ResetFirstLaunch();
+
+            if (foodAnchorPresenter != null)
+            {
+                foodAnchorPresenter.ClearPending();
+                foodAnchorPresenter.ClearPlacement();
+            }
+
+            tapController?.Clear();
+            panelExpanded = false;
+            allergenPicker?.ShowFirstLaunch();
+        }
+
+        private void ApplyPlaneVisibilityAll()
+        {
+            if (planeVisualizationController != null)
+            {
+                planeVisualizationController.ShowPlanes = ShowArPlanes;
+            }
         }
 
         public string FormatBadgeText(FoodMatch match)
@@ -147,14 +192,196 @@ namespace MenuViewer.Overlay
             }
         }
 
+        // Used by the tap controllers (which react on mouse-down, before IMGUI sees the
+        // mouse-up) to keep taps on overlay controls from selecting lines or placing models.
+        public bool IsGuiPointOverUi(Vector2 guiPoint)
+        {
+            foreach (var rect in blockingUiRects)
+            {
+                if (rect.Contains(guiPoint))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void RegisterBlockingRect(Rect rect, float scale = 1f)
+        {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            blockingUiRects.Add(new Rect(
+                rect.x * scale,
+                rect.y * scale,
+                rect.width * scale,
+                rect.height * scale));
+        }
+
         private void OnGUI()
         {
             EnsureStyles();
+            if (Event.current.type == EventType.Repaint)
+            {
+                blockingUiRects.Clear();
+            }
             if (allergenPicker != null && allergenPicker.IsVisible) return;
             DrawTogglePanel();
             DrawTappableHints();
             DrawSelectionCard();
             DrawTapPrompt();
+            DrawPendingPlacementHint();
+            DrawClearPlacementButton();
+        }
+
+        private void DrawPendingPlacementHint()
+        {
+            if (foodAnchorPresenter == null || foodAnchorPresenter.PendingItemId == null || catalog == null)
+            {
+                return;
+            }
+
+            if (!catalog.TryGetItem(foodAnchorPresenter.PendingItemId, out var item))
+            {
+                return;
+            }
+
+            var scale = UiScale;
+            var prevMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            // Screen.safeArea uses bottom-left origin; OnGUI uses top-left. yMin = bottom inset height.
+            var safe = Screen.safeArea;
+            var logicalW = Screen.width / scale;
+            var bottomInsetGui = safe.yMin / scale;
+
+            const float hintWidth = 320f;
+            const float hintHeight = 44f;
+            var hintY = (Screen.height / scale) - bottomInsetGui - hintHeight - ScreenMargin;
+            var rect = new Rect((logicalW - hintWidth) * 0.5f, hintY, hintWidth, hintHeight);
+
+            // Plane detection only starts once the user presses "Scan table" — pressing it while
+            // still looking at the menu would let ARKit fold the menu sheet into the table plane.
+            // So until armed, show a prompt to move the camera over the table first instead of
+            // the usual surface-tracking status.
+            if (!foodAnchorPresenter.IsScanArmed)
+            {
+                DrawFadedBox(
+                    rect,
+                    $"Point the camera at the table for {item.DisplayName}.",
+                    0.9f,
+                    new Color(0.05f, 0.4f, 0.7f, 0.95f),
+                    badgeStyle);
+                RegisterBlockingRect(rect, scale);
+
+                var scanRect = new Rect(rect.xMax + 8f, rect.y, 96f, hintHeight);
+                DrawFadedBox(scanRect, string.Empty, 0.9f, new Color(0.12f, 0.55f, 0.2f, 0.95f), badgeStyle);
+                if (GUI.Button(scanRect, "Scan table", panelButtonStyle))
+                {
+                    foodAnchorPresenter.BeginSurfaceScan();
+                }
+                RegisterBlockingRect(scanRect, scale);
+
+                var cancelRectBeforeScan = new Rect(scanRect.xMax + 8f, rect.y, 76f, hintHeight);
+                DrawFadedBox(cancelRectBeforeScan, string.Empty, 0.9f, new Color(0.45f, 0.1f, 0.1f, 0.95f), badgeStyle);
+                if (GUI.Button(cancelRectBeforeScan, "Cancel", panelButtonStyle))
+                {
+                    foodAnchorPresenter.ClearPending();
+                }
+                RegisterBlockingRect(cancelRectBeforeScan, scale);
+
+                GUI.matrix = prevMatrix;
+                return;
+            }
+
+            var planeStatus = planeVisualizationController != null
+                ? planeVisualizationController.CurrentStatus
+                : ArPlaneDetectionStatus.NoPlaneFound;
+            var message = ResolvePendingPlacementMessage(
+                foodAnchorPresenter.LastPlacementAttemptMissed,
+                item.DisplayName,
+                planeStatus,
+                surfacePlacementController != null
+                    ? surfacePlacementController.CurrentState.status
+                    : ArSurfaceTrackingStatus.Unavailable);
+            DrawFadedBox(rect, message, 0.9f, new Color(0.05f, 0.4f, 0.7f, 0.95f), badgeStyle);
+            RegisterBlockingRect(rect, scale);
+
+            var cancelRect = new Rect(rect.xMax + 8f, rect.y, 76f, hintHeight);
+            DrawFadedBox(cancelRect, string.Empty, 0.9f, new Color(0.45f, 0.1f, 0.1f, 0.95f), badgeStyle);
+            if (GUI.Button(cancelRect, "Cancel", panelButtonStyle))
+            {
+                foodAnchorPresenter.ClearPending();
+            }
+            RegisterBlockingRect(cancelRect, scale);
+
+            GUI.matrix = prevMatrix;
+        }
+
+        private static string ResolvePendingPlacementMessage(
+            bool lastPlacementAttemptMissed,
+            string itemName,
+            ArPlaneDetectionStatus planeStatus,
+            ArSurfaceTrackingStatus surfaceStatus)
+        {
+            if (surfaceStatus == ArSurfaceTrackingStatus.Ready)
+            {
+                return $"Tap to place {itemName}";
+            }
+
+            if (lastPlacementAttemptMissed)
+            {
+                return "Move slowly until the preview turns green.";
+            }
+
+            if (surfaceStatus == ArSurfaceTrackingStatus.Preview)
+            {
+                return "Hold steady while the surface locks.";
+            }
+
+            if (planeStatus == ArPlaneDetectionStatus.NoPlaneFound)
+            {
+                return "Move slowly over the table.";
+            }
+
+            if (planeStatus == ArPlaneDetectionStatus.PlaneReady)
+            {
+                return "Hold steady while the surface locks.";
+            }
+
+            return "Move slowly over the table.";
+        }
+
+        private void DrawClearPlacementButton()
+        {
+            if (foodAnchorPresenter == null || !foodAnchorPresenter.HasPlacement)
+            {
+                return;
+            }
+
+            var scale = UiScale;
+            var prevMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            var safe = Screen.safeArea;
+            var leftX = safe.xMin / scale + ScreenMargin;
+            var topY = (Screen.height - safe.yMax) / scale + ScreenMargin;
+
+            const float buttonWidth = 168f;
+            const float buttonHeight = 38f;
+            var rect = new Rect(leftX, topY, buttonWidth, buttonHeight);
+
+            DrawFadedBox(rect, string.Empty, 0.92f, new Color(0.6f, 0.12f, 0.12f, 0.95f), badgeStyle);
+            if (GUI.Button(rect, "Clear placement", panelButtonStyle))
+            {
+                foodAnchorPresenter.ClearPlacement();
+            }
+            RegisterBlockingRect(rect, scale);
+
+            GUI.matrix = prevMatrix;
         }
 
         private static float UiScale =>
@@ -181,13 +408,15 @@ namespace MenuViewer.Overlay
                     panelExpanded = true;
                 }
                 DrawHamburgerGlyph(iconRect);
+                RegisterBlockingRect(iconRect, scale);
                 GUI.matrix = prevMatrix;
                 return;
             }
 
             var panelWidth = Mathf.Min(StatusPanelWidth, logicalW - rightX * 2f);
-            var panelHeight = ShowDebugBoxes ? 280f : 230f;
+            var panelHeight = ShowDebugBoxes ? 406f : 314f;
             var panelX = logicalW - panelWidth - rightX;
+            RegisterBlockingRect(new Rect(panelX, topY, panelWidth, panelHeight), scale);
             GUILayout.BeginArea(new Rect(panelX, topY, panelWidth, panelHeight), panelStyle);
 
             GUILayout.BeginHorizontal();
@@ -204,10 +433,23 @@ namespace MenuViewer.Overlay
             HighlightVegetarianVegan = GUILayout.Toggle(HighlightVegetarianVegan, "Diet highlights", panelToggleStyle);
             ShowDebugBoxes = GUILayout.Toggle(ShowDebugBoxes, "OCR boxes", panelToggleStyle);
 
+            var newShowArPlanes = GUILayout.Toggle(ShowArPlanes, "AR planes", panelToggleStyle);
+            if (newShowArPlanes != ShowArPlanes)
+            {
+                ShowArPlanes = newShowArPlanes;
+                ApplyPlaneVisibilityAll();
+            }
+            DrawArPlaneStatusLine();
+
             GUILayout.Space(6f);
             if (GUILayout.Button("Edit allergens", panelButtonStyle, GUILayout.Height(28f)) && allergenPicker != null)
             {
                 allergenPicker.Show();
+            }
+
+            if (GUILayout.Button("Reset demo (first launch)", panelButtonStyle, GUILayout.Height(28f)))
+            {
+                ResetForDemo();
             }
 
             if (ShowDebugBoxes)
@@ -217,6 +459,68 @@ namespace MenuViewer.Overlay
             GUILayout.EndArea();
 
             GUI.matrix = prevMatrix;
+        }
+
+        private void DrawArPlaneStatusLine()
+        {
+            if (planeVisualizationController == null && surfacePlacementController == null)
+            {
+                return;
+            }
+
+            var text = foodAnchorPresenter == null
+                || (foodAnchorPresenter.PendingItemId == null && !foodAnchorPresenter.HasPlacement)
+                    ? "AR plane: select item first"
+                    : surfacePlacementController != null
+                        ? FormatArSurfaceStatus(surfacePlacementController.CurrentState)
+                        : FormatArPlaneStatus(
+                            planeVisualizationController.CurrentStatus,
+                            planeVisualizationController.PlaneCount);
+
+            if (!ShowArPlanes)
+            {
+                text += " (plane overlays hidden)";
+            }
+
+            GUILayout.Label(text, panelTextStyle);
+        }
+
+        private static string FormatArSurfaceStatus(ArSurfacePlacementState state)
+        {
+            switch (state.status)
+            {
+                case ArSurfaceTrackingStatus.Locked:
+                    return "AR surface: placement active";
+
+                case ArSurfaceTrackingStatus.Ready:
+                    return $"AR surface: ready ({state.confidence:0.00})";
+
+                case ArSurfaceTrackingStatus.Preview:
+                    return $"AR surface: hold steady ({state.confidence:0.00})";
+
+                case ArSurfaceTrackingStatus.Scanning:
+                    return "AR surface: scanning";
+
+                default:
+                    return "AR surface: unavailable";
+            }
+        }
+
+        private static string FormatArPlaneStatus(
+            ArPlaneDetectionStatus status,
+            int planeCount)
+        {
+            switch (status)
+            {
+                case ArPlaneDetectionStatus.PlacementActive:
+                    return "AR plane: placement active";
+
+                case ArPlaneDetectionStatus.PlaneReady:
+                    return $"AR plane: ready ({planeCount})";
+
+                default:
+                    return "AR plane: scan stable surface";
+            }
         }
 
         private void DrawOcrStatus()
@@ -235,7 +539,6 @@ namespace MenuViewer.Overlay
             var catalogCount = activeCatalog?.Items?.Count ?? 0;
             GUILayout.Label($"OCR {lineCount} | known {knownCount} | pinned {stableCount} | catalog {catalogCount}", panelTextStyle);
             GUILayout.Label($"frame {status.frameId} | rotation {status.rotationDegrees} | attempts {status.attemptCount}", panelTextStyle);
-
             if (status.HasError)
             {
                 GUILayout.Label(status.errorMessage, panelTextStyle);
@@ -338,6 +641,8 @@ namespace MenuViewer.Overlay
             {
                 tapController.Clear();
             }
+
+            RegisterBlockingRect(cardRect);
         }
 
         private void DrawNoInfoCard(Rect cardRect, string sourceText)
@@ -702,7 +1007,7 @@ namespace MenuViewer.Overlay
             }
 
             texture = new Texture2D(1, 1);
-            texture.SetPixel(0, 0, ColorFromId(item.Id));
+            texture.SetPixel(0, 0, ProceduralFoodModelFactory.ColorFromId(item.Id));
             texture.Apply();
             placeholderTextures[item.Id] = texture;
             return texture;
@@ -773,13 +1078,6 @@ namespace MenuViewer.Overlay
                 default:
                     return new Color(0.35f, 0.35f, 0.35f);
             }
-        }
-
-        private static Color ColorFromId(string id)
-        {
-            var hash = string.IsNullOrEmpty(id) ? 0 : id.GetHashCode();
-            var hue = Mathf.Abs(hash % 360) / 360f;
-            return Color.HSVToRGB(hue, 0.55f, 0.9f);
         }
 
         private static string Trim(string value, int maxCharacters)

@@ -3,6 +3,7 @@
   "rootNamespace": "MenuViewer.Editor",
   "references": [
     "MenuViewer.Runtime",
+    "Unity.XR.ARKit.Editor",
     "Unity.XR.Management",
     "Unity.XR.Management.Editor"
   ],

@@ -11,7 +11,6 @@ namespace MenuViewer.Ocr
 {
     public static class NativeOcrBridge
     {
-        public static event Action<IReadOnlyList<RecognizedTextLine>> RecognitionCompleted;
         public static event Action<OcrRecognitionResult> RecognitionResultCompleted;
 
 #if UNITY_IOS && !UNITY_EDITOR
@@ -146,7 +145,6 @@ namespace MenuViewer.Ocr
         private static void DispatchResult(OcrRecognitionResult result)
         {
             RecognitionResultCompleted?.Invoke(result);
-            RecognitionCompleted?.Invoke(result.lines);
         }
 
 #pragma warning disable 0649

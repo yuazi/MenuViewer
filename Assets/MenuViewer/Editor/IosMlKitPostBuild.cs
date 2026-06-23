@@ -10,8 +10,6 @@ namespace MenuViewer.Editor
 {
     public static class IosMlKitPostBuild
     {
-        private const string CameraUsageDescription = "AR Menu Viewer uses the camera to read menu text and place food overlays.";
-
         [PostProcessBuild(1000)]
         public static void OnPostProcessBuild(BuildTarget target, string pathToBuiltProject)
         {
@@ -35,7 +33,8 @@ namespace MenuViewer.Editor
             var plistPath = Path.Combine(pathToBuiltProject, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
-            plist.root.SetString("NSCameraUsageDescription", CameraUsageDescription);
+            plist.root.SetString("NSCameraUsageDescription", MenuViewerProjectSetup.CameraUsageDescription);
+            EnsureRequiredDeviceCapability(plist.root, "arkit");
             plist.WriteToFile(plistPath);
         }
 
@@ -48,12 +47,25 @@ namespace MenuViewer.Editor
             var mainTarget = project.GetUnityMainTargetGuid();
             var frameworkTarget = project.GetUnityFrameworkTargetGuid();
 
-            project.SetBuildProperty(mainTarget, "IPHONEOS_DEPLOYMENT_TARGET", "15.0");
-            project.SetBuildProperty(frameworkTarget, "IPHONEOS_DEPLOYMENT_TARGET", "15.0");
+            project.SetBuildProperty(mainTarget, "IPHONEOS_DEPLOYMENT_TARGET", MenuViewerProjectSetup.MinimumIosVersion);
+            project.SetBuildProperty(frameworkTarget, "IPHONEOS_DEPLOYMENT_TARGET", MenuViewerProjectSetup.MinimumIosVersion);
+            project.SetBuildProperty(mainTarget, "CODE_SIGN_STYLE", "Automatic");
+            project.SetBuildProperty(frameworkTarget, "CODE_SIGN_STYLE", "Automatic");
             project.SetBuildProperty(frameworkTarget, "CLANG_ENABLE_MODULES", "YES");
+            ApplyDevelopmentTeam(project, mainTarget);
+            ApplyDevelopmentTeam(project, frameworkTarget);
             EnsureIl2CppStaticLibraryLinked(project, frameworkTarget);
 
             project.WriteToFile(projectPath);
+        }
+
+        private static void ApplyDevelopmentTeam(PBXProject project, string targetGuid)
+        {
+            var teamId = PlayerSettings.iOS.appleDeveloperTeamID;
+            if (!string.IsNullOrEmpty(teamId))
+            {
+                project.SetBuildProperty(targetGuid, "DEVELOPMENT_TEAM", teamId);
+            }
         }
 
         private static void EnsureIl2CppStaticLibraryLinked(PBXProject project, string frameworkTarget)
@@ -66,6 +78,25 @@ namespace MenuViewer.Editor
             }
 
             project.AddFileToBuild(frameworkTarget, fileGuid);
+        }
+
+        private static void EnsureRequiredDeviceCapability(PlistElementDict root, string capability)
+        {
+            if (!root.values.TryGetValue("UIRequiredDeviceCapabilities", out var capabilitiesElement))
+            {
+                capabilitiesElement = root.CreateArray("UIRequiredDeviceCapabilities");
+            }
+
+            var capabilities = capabilitiesElement.AsArray();
+            foreach (var existing in capabilities.values)
+            {
+                if (existing.AsString() == capability)
+                {
+                    return;
+                }
+            }
+
+            capabilities.AddString(capability);
         }
 
         private static void WritePodfile(string pathToBuiltProject)
@@ -99,11 +130,11 @@ end
                 if (!updated.Contains("post_install do |installer|"))
                 {
                     updated +=
-@"
+$@"
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '{MenuViewerProjectSetup.MinimumIosVersion}'
     end
   end
 end
@@ -119,8 +150,8 @@ end
             }
 
             File.WriteAllText(podfilePath,
-@"source 'https://cdn.cocoapods.org/'
-platform :ios, '15.0'
+$@"source 'https://cdn.cocoapods.org/'
+platform :ios, '{MenuViewerProjectSetup.MinimumIosVersion}'
 
 target 'UnityFramework' do
   use_frameworks! :linkage => :static
@@ -134,7 +165,7 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '{MenuViewerProjectSetup.MinimumIosVersion}'
     end
   end
 end

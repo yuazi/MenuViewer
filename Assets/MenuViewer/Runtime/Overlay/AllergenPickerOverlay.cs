@@ -18,8 +18,6 @@ namespace MenuViewer.Overlay
         private bool visible;
         private bool isFirstLaunch;
 
-        private GUIStyle backdropStyle;
-        private GUIStyle modalStyle;
         private GUIStyle titleStyle;
         private GUIStyle bodyStyle;
         private GUIStyle toggleStyle;
@@ -166,9 +164,6 @@ namespace MenuViewer.Overlay
             }
 
             if (titleStyle != null) return;
-
-            backdropStyle = new GUIStyle(GUI.skin.box);
-            modalStyle = new GUIStyle(GUI.skin.box);
 
             titleStyle = new GUIStyle(GUI.skin.label)
             {

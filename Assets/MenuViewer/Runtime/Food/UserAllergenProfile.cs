@@ -37,6 +37,16 @@ namespace MenuViewer.Food
             Save();
         }
 
+        // Returns the profile to its out-of-the-box state (no allergens, first launch not
+        // completed) so the onboarding flow can be demonstrated again.
+        public void ResetFirstLaunch()
+        {
+            _allergens.Clear();
+            PlayerPrefs.DeleteKey(AllergensKey);
+            PlayerPrefs.DeleteKey(FirstLaunchKey);
+            PlayerPrefs.Save();
+        }
+
         public void Load()
         {
             _allergens.Clear();
