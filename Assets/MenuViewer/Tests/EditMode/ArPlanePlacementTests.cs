@@ -124,52 +124,6 @@ namespace MenuViewer.Tests.EditMode
         }
 
         [Test]
-        public void SensorToScreenRotation_Portrait_UprightSensorPoseRendersUpright()
-        {
-            // ARKit's sensor frame is landscape-right: sensor X runs along the device's long
-            // axis toward the home-button end, which is physical DOWN when the phone is held
-            // upright in portrait. For a phone held upright looking along +Z that raw pose is:
-            var sensorRight = Vector3.down;
-            var sensorUp = Vector3.right;
-            var sensorForward = Vector3.forward;
-            var rawSensorRotation = Quaternion.LookRotation(sensorForward, sensorUp);
-            Assert.Less(Vector3.Distance(rawSensorRotation * Vector3.right, sensorRight), 1e-4f);
-
-            var compensated = rawSensorRotation * ArCameraPoseDriver.SensorToScreenRotation(ScreenOrientation.Portrait);
-
-            // The rendered camera must be upright: up = world up, right = world right.
-            Assert.Less(Vector3.Distance(compensated * Vector3.up, Vector3.up), 1e-4f);
-            Assert.Less(Vector3.Distance(compensated * Vector3.right, Vector3.right), 1e-4f);
-            Assert.Less(Vector3.Distance(compensated * Vector3.forward, Vector3.forward), 1e-4f);
-        }
-
-        [Test]
-        public void SensorToScreenRotation_LandscapeRight_IsSensorNativeFrame()
-        {
-            Assert.Less(Quaternion.Angle(
-                ArCameraPoseDriver.SensorToScreenRotation(ScreenOrientation.LandscapeRight),
-                Quaternion.identity), 1e-3f);
-            Assert.Less(Quaternion.Angle(
-                ArCameraPoseDriver.SensorToScreenRotation(ScreenOrientation.LandscapeLeft),
-                Quaternion.Euler(0f, 0f, 180f)), 1e-3f);
-            Assert.Less(Quaternion.Angle(
-                ArCameraPoseDriver.SensorToScreenRotation(ScreenOrientation.PortraitUpsideDown),
-                Quaternion.Euler(0f, 0f, -90f)), 1e-3f);
-        }
-
-        [Test]
-        public void SensorToScreenRotation_UnknownOrAutoRotation_FallsBackToPortrait()
-        {
-            // iOS reports Unknown transiently before the window settles at launch; the app is
-            // portrait-locked, so these must yield the Portrait roll, not identity. Leaving
-            // identity here rolls all 3D content 90° on devices that lose the launch race.
-            var portrait = ArCameraPoseDriver.SensorToScreenRotation(ScreenOrientation.Portrait);
-            Assert.Less(Quaternion.Angle(
-                ArCameraPoseDriver.SensorToScreenRotation(ScreenOrientation.AutoRotation),
-                portrait), 1e-3f);
-        }
-
-        [Test]
         public void ShouldRequestOptionalArCapability_SupportedOrUnknown_AllowsRuntimeRequest()
         {
             Assert.IsTrue(MenuViewerBootstrap.ShouldRequestOptionalArCapability(Supported.Supported));

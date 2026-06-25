@@ -64,9 +64,8 @@ namespace MenuViewer.Bootstrap
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 20f;
             cameraObject.AddComponent<AudioListener>();
-            // ARKit exposes the device pose only through HandheldARInputDevice (no XRHMD),
-            // and delivers it in the landscape sensor frame — ArCameraPoseDriver applies the
-            // missing portrait compensation that TrackedPoseDriver does not.
+            // ARKit exposes the device pose only through HandheldARInputDevice (no XRHMD).
+            // ArCameraPoseDriver drives position and rotation each frame and on onBeforeRender.
             cameraObject.AddComponent<ArCameraPoseDriver>();
             var cameraManager = cameraObject.AddComponent<ARCameraManager>();
             cameraManager.autoFocusRequested = true;
