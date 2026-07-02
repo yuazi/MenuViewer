@@ -85,15 +85,16 @@ namespace MenuViewer.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator ArPresenter_CreatesProceduralModelOnlyForTappedKnownDish()
+        public IEnumerator ArPresenter_CreatesProceduralModelOnlyForArmedKnownDish()
         {
             var rig = ArRig.Create("AR Presenter Test");
-            rig.EmitDish("Caesar Salad 9.90");
-            yield return null;
 
+            Assert.IsFalse(rig.Presenter.SetPending("unknown_dish"));
+            Assert.IsNull(rig.Presenter.PendingItemId);
+            Assert.IsFalse(rig.Presenter.TryPlacePending(Pose.identity));
             Assert.IsNull(GameObject.Find("Caesar Salad AR View"));
 
-            rig.TapLine();
+            Assert.IsTrue(rig.Presenter.SetPending("caesar_salad"));
             Assert.AreEqual("caesar_salad", rig.Presenter.PendingItemId);
             Assert.IsFalse(rig.Presenter.HasPlacement);
             Assert.IsNull(GameObject.Find("Caesar Salad AR View"));
@@ -113,12 +114,10 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_ProceduralFallbackUsesDishSpecificGeometry()
         {
             var rig = ArRig.Create("AR Procedural Model Test");
-            rig.EmitDish("Margherita Pizza 14.50");
-            yield return null;
 
-            rig.TapLine();
-            Assert.AreEqual("margherita_pizza", rig.Presenter.PendingItemId);
+            Assert.IsTrue(rig.Presenter.SetPending("margherita_pizza"));
             Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
+            yield return null;
 
             var pizzaView = GameObject.Find("Margherita Pizza AR View");
             Assert.IsNotNull(pizzaView);
@@ -149,12 +148,10 @@ namespace MenuViewer.Tests.PlayMode
             });
 
             var rig = ArRig.Create("AR Prefab Model Test", catalog);
-            rig.EmitDish("Known Dish 12.00");
-            yield return null;
 
-            rig.TapLine();
-            Assert.AreEqual("known_dish", rig.Presenter.PendingItemId);
+            Assert.IsTrue(rig.Presenter.SetPending("known_dish"));
             Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
+            yield return null;
 
             var view = GameObject.Find("Known Dish AR View");
             Assert.IsNotNull(view);
@@ -175,8 +172,10 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_PlacementPersistsAfterSelectionClears()
         {
             var rig = ArRig.Create("AR Persist Test");
-            rig.SelectCaesarSalad();
+            rig.EmitDish("Caesar Salad 9.90");
             yield return null;
+            rig.TapLine();
+            rig.ArmCaesarSalad();
 
             Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
             Assert.IsTrue(rig.Presenter.HasPlacement);
@@ -192,51 +191,95 @@ namespace MenuViewer.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator ArPresenter_TappingDifferentDishReplacesPlacement()
+        public IEnumerator ArPresenter_PlacingSecondDishKeepsBothModels()
         {
-            var rig = ArRig.Create("AR Replace Test");
-            rig.Ocr.Emit(new[]
-            {
-                Line("Caesar Salad 9.90", 0.2f, 0.1, 1),
-                Line("Caesar Salad 9.90", 0.2f, 0.6, 2),
-                Line("Margherita Pizza 14.50", 0.5f, 0.1, 3),
-                Line("Margherita Pizza 14.50", 0.5f, 0.6, 4)
-            });
-            yield return null;
+            var rig = ArRig.Create("AR Multi Placement Test");
 
-            rig.TapLine(250f);
-            Assert.AreEqual("caesar_salad", rig.Presenter.PendingItemId);
+            Assert.IsTrue(rig.Presenter.SetPending("caesar_salad"));
+            Assert.IsFalse(rig.Presenter.IsScanArmed, "First dish still needs the explicit table scan.");
             Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
             Assert.IsNotNull(GameObject.Find("Caesar Salad AR View"));
 
-            rig.TapLine(550f, now: 0.8);
-            Assert.AreEqual("margherita_pizza", rig.Presenter.PendingItemId);
-            Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
+            Assert.IsTrue(rig.Presenter.SetPending("margherita_pizza"));
+            Assert.IsTrue(rig.Presenter.IsScanArmed, "Scan should auto-arm once the table already holds a placement.");
+            Assert.IsNotNull(GameObject.Find("Caesar Salad AR View"), "Arming a new dish must not destroy existing placements.");
+            Assert.IsTrue(rig.Presenter.TryPlacePending(SurfacePose));
             yield return null;
 
-            Assert.IsNull(GameObject.Find("Caesar Salad AR View"), "Old placement should be removed.");
+            Assert.IsNotNull(GameObject.Find("Caesar Salad AR View"));
             Assert.IsNotNull(GameObject.Find("Margherita Pizza AR View"));
-            Assert.IsTrue(rig.Presenter.HasPlacement);
+            Assert.AreEqual(2, rig.Presenter.PlacementCount);
+            Assert.IsTrue(rig.Presenter.IsItemPlaced("caesar_salad"));
+            Assert.IsTrue(rig.Presenter.IsItemPlaced("margherita_pizza"));
 
             rig.Destroy();
             yield return null;
         }
 
         [UnityTest]
-        public IEnumerator ArPresenter_ClearPlacementRemovesView()
+        public IEnumerator ArPresenter_RePlacingSameDishMovesItInsteadOfDuplicating()
         {
-            var rig = ArRig.Create("AR Clear Test");
-            rig.SelectCaesarSalad();
+            var rig = ArRig.Create("AR Re-Place Test");
+
+            Assert.IsTrue(rig.Presenter.SetPending("caesar_salad"));
+            Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
+            Assert.AreEqual(1, rig.Presenter.PlacementCount);
+
+            Assert.IsTrue(rig.Presenter.SetPending("caesar_salad"));
+            Assert.IsTrue(rig.Presenter.TryPlacePending(SurfacePose));
             yield return null;
 
+            Assert.AreEqual(1, rig.Presenter.PlacementCount);
+            var view = GameObject.Find("Caesar Salad AR View");
+            Assert.IsNotNull(view);
+            Assert.AreEqual("AR Anchor (caesar_salad)", view.transform.parent.name);
+            Assert.That(Vector3.Distance(view.transform.parent.position, SurfacePose.position), Is.LessThan(0.001f));
+
+            rig.Destroy();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ArPresenter_RemovePlacementRemovesOnlyThatDish()
+        {
+            var rig = ArRig.Create("AR Remove One Test");
+
+            Assert.IsTrue(rig.Presenter.SetPending("caesar_salad"));
             Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
-            Assert.IsTrue(rig.Presenter.HasPlacement);
+            Assert.IsTrue(rig.Presenter.SetPending("margherita_pizza"));
+            Assert.IsTrue(rig.Presenter.TryPlacePending(SurfacePose));
+            Assert.AreEqual(2, rig.Presenter.PlacementCount);
+
+            Assert.IsTrue(rig.Presenter.RemovePlacement("caesar_salad"));
+            yield return null;
+
+            Assert.IsNull(GameObject.Find("Caesar Salad AR View"));
+            Assert.IsNotNull(GameObject.Find("Margherita Pizza AR View"));
+            Assert.AreEqual(1, rig.Presenter.PlacementCount);
+            Assert.IsFalse(rig.Presenter.RemovePlacement("caesar_salad"), "Removing a dish that is not placed should report false.");
+
+            rig.Destroy();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ArPresenter_ClearPlacementRemovesAllViews()
+        {
+            var rig = ArRig.Create("AR Clear Test");
+
+            Assert.IsTrue(rig.Presenter.SetPending("caesar_salad"));
+            Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
+            Assert.IsTrue(rig.Presenter.SetPending("margherita_pizza"));
+            Assert.IsTrue(rig.Presenter.TryPlacePending(SurfacePose));
+            Assert.AreEqual(2, rig.Presenter.PlacementCount);
 
             rig.Presenter.ClearPlacement();
             yield return null;
 
             Assert.IsFalse(rig.Presenter.HasPlacement);
+            Assert.AreEqual(0, rig.Presenter.PlacementCount);
             Assert.IsNull(GameObject.Find("Caesar Salad AR View"));
+            Assert.IsNull(GameObject.Find("Margherita Pizza AR View"));
 
             rig.Destroy();
             yield return null;
@@ -251,7 +294,7 @@ namespace MenuViewer.Tests.PlayMode
             Assert.AreEqual(ArPlaneDetectionStatus.NoPlaneFound, visualizer.CurrentStatus);
             Assert.IsFalse(visualizer.PlaneHighlightsActive);
 
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             yield return null;
 
             Assert.IsTrue(visualizer.PlacementPending);
@@ -285,7 +328,7 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_NoValidPlacementHit_LeavesPlacementPendingAndSetsMissHint()
         {
             var rig = ArRig.Create("AR Missed Placement Test");
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             yield return null;
 
             Assert.AreEqual("caesar_salad", rig.Presenter.PendingItemId);
@@ -303,7 +346,7 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_PlanePolygonRaycastPlacesPendingDish()
         {
             var rig = ArRig.Create("AR Plane Polygon Test");
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             yield return null;
 
             var hit = CreateRaycastHit(rig.Services.transform, TrackableType.PlaneWithinPolygon, SurfacePose);
@@ -324,7 +367,7 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_PlaneBoundsRaycastPlacesPendingDish()
         {
             var rig = ArRig.Create("AR Plane Bounds Test");
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             yield return null;
 
             var hit = CreateRaycastHit(rig.Services.transform, TrackableType.PlaneWithinBounds, SurfacePose);
@@ -342,7 +385,7 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_InfinitePlaneWithoutKnownPlaneDoesNotPlacePendingDish()
         {
             var rig = ArRig.Create("AR Infinite Plane Test");
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             yield return null;
 
             var hit = CreateRaycastHit(rig.Services.transform, TrackableType.PlaneWithinInfinity, SurfacePose);
@@ -360,7 +403,7 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_NonPlaneRaycastHitsDoNotPlacePendingDish()
         {
             var rig = ArRig.Create("AR Non-Plane Reject Test");
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             yield return null;
 
             foreach (var hitType in new[] { TrackableType.PlaneEstimated, TrackableType.FeaturePoint, TrackableType.Depth })
@@ -380,7 +423,7 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_SurfacePreviewStateCreatesGhostPreview()
         {
             var rig = ArRig.Create("AR Surface Preview Test", withSurfaceController: true);
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             rig.Surface.SetCurrentState(new ArSurfacePlacementState(
                 SurfacePose, 0.55f, TrackableType.PlaneEstimated, 0, ArSurfaceTrackingStatus.Preview));
             yield return null;
@@ -398,7 +441,7 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_SurfacePreviewStateDoesNotPlacePendingDish()
         {
             var rig = ArRig.Create("AR Surface Preview Reject Test", withSurfaceController: true);
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             rig.Surface.SetCurrentState(new ArSurfacePlacementState(
                 SurfacePose, 0.55f, TrackableType.PlaneEstimated, 0, ArSurfaceTrackingStatus.Preview));
             yield return null;
@@ -416,7 +459,7 @@ namespace MenuViewer.Tests.PlayMode
         public IEnumerator ArPresenter_SurfaceReadyStatePlacesPendingDish()
         {
             var rig = ArRig.Create("AR Surface Ready Test", withSurfaceController: true);
-            rig.SelectCaesarSalad();
+            rig.ArmCaesarSalad();
             rig.Surface.SetCurrentState(new ArSurfacePlacementState(
                 SurfacePose,
                 0.95f,
@@ -466,7 +509,7 @@ namespace MenuViewer.Tests.PlayMode
                 }
 
                 rig.Presenter = rig.Services.AddComponent<ArFoodAnchorPresenter>();
-                rig.Presenter.Configure(rig.Catalog, null, null, rig.TapController, null, null, rig.Surface);
+                rig.Presenter.Configure(rig.Catalog, null, null, null, null, rig.Surface);
                 return rig;
             }
 
@@ -491,10 +534,10 @@ namespace MenuViewer.Tests.PlayMode
                     now);
             }
 
-            public void SelectCaesarSalad()
+            // Arms placement the way the cart chip bar does (selection no longer arms).
+            public void ArmCaesarSalad()
             {
-                EmitDish("Caesar Salad 9.90");
-                TapLine();
+                Assert.IsTrue(Presenter.SetPending("caesar_salad"));
             }
 
             public void Destroy()

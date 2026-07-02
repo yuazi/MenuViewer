@@ -104,12 +104,14 @@ namespace MenuViewer.Bootstrap
             surfacePlacement.Configure(raycastManager, camera, meshManager);
 
             var anchorPresenter = servicesObject.AddComponent<ArFoodAnchorPresenter>();
-            anchorPresenter.Configure(catalog, raycastManager, camera, tapController, anchorManager, meshManager, surfacePlacement);
+            anchorPresenter.Configure(catalog, raycastManager, camera, anchorManager, meshManager, surfacePlacement);
             anchorPresenter.InputBlocked = () => allergenPicker.IsVisible;
             planeVisualizer.BindPlacement(anchorPresenter);
 
+            var cart = new ShoppingCart();
+
             var overlay = servicesObject.AddComponent<MenuOverlayController>();
-            overlay.Configure(pipeline, catalog, tapController, allergenProfile, allergenPicker, anchorPresenter, planeVisualizer, surfacePlacement);
+            overlay.Configure(pipeline, catalog, tapController, allergenProfile, allergenPicker, anchorPresenter, planeVisualizer, surfacePlacement, cart);
 
             tapController.TapBlockedAt = guiPoint => overlay.IsGuiPointOverUi(guiPoint);
             anchorPresenter.TapBlockedAt = screenPoint =>

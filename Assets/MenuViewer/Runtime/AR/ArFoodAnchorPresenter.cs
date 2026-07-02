@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using MenuViewer.Food;
-using MenuViewer.Overlay;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -29,7 +28,6 @@ namespace MenuViewer.AR
         [SerializeField] private ARMeshManager meshManager;
         [SerializeField] private ArSurfacePlacementController surfacePlacementController;
         [SerializeField] private Camera arCamera;
-        [SerializeField] private MenuTapSelectionController tapController;
         [SerializeField] private float verticalLiftMeters = 0.02f;
         [SerializeField] private float previewAlpha = 0.38f;
         [SerializeField] private Color previewReticleColor = new Color(0.1f, 0.6f, 1f, 0.72f);
@@ -41,12 +39,19 @@ namespace MenuViewer.AR
         public const float MinScaleMultiplier = 0.2f;
         public const float MaxScaleMultiplier = 5f;
         public const float ScrollWheelScaleSpeed = 0.1f;
+        public const int MaxPlacements = 3;
 
-        private GameObject activeAnchorRoot;
-        private GameObject activeView;
-        private string activeItemId;
-        private float activeBaseScale;
-        private float activeScaleMultiplier = 1f;
+        // One placed dish: its world-space anchor GameObject plus the food view parented to it.
+        private sealed class Placement
+        {
+            public GameObject anchorRoot;
+            public GameObject view;
+            public string itemId;
+            public float baseScale;
+            public float scaleMultiplier = 1f;
+        }
+
+        private readonly List<Placement> placements = new List<Placement>();
         private float lastPinchDistance = -1f;
         private string pendingItemId;
         private bool scanArmed;
@@ -62,7 +67,8 @@ namespace MenuViewer.AR
         public event Action PlacementChanged;
         public event Action PendingChanged;
 
-        public bool HasPlacement => activeView != null;
+        public bool HasPlacement => placements.Count > 0;
+        public int PlacementCount => placements.Count;
         public string PendingItemId => pendingItemId;
         // True once the user has explicitly asked to scan for the table (see BeginSurfaceScan).
         // Plane detection and tap-to-place only activate after this, so the camera being aimed
@@ -81,60 +87,126 @@ namespace MenuViewer.AR
             FoodCatalog foodCatalog,
             ARRaycastManager arRaycastManager,
             Camera camera,
-            MenuTapSelectionController tapSelectionController = null,
             ARAnchorManager arAnchorManager = null,
             ARMeshManager arMeshManager = null,
             ArSurfacePlacementController arSurfacePlacementController = null)
         {
-            if (tapController != null)
-            {
-                tapController.SelectionChanged -= HandleSelectionChanged;
-            }
-
             catalog = foodCatalog;
             raycastManager = arRaycastManager;
             anchorManager = arAnchorManager;
             meshManager = arMeshManager;
             surfacePlacementController = arSurfacePlacementController;
             arCamera = camera;
-            tapController = tapSelectionController;
 
             ClearPlacement();
             ClearPending();
+        }
 
-            if (tapController != null)
+        public bool IsItemPlaced(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId))
             {
-                tapController.SelectionChanged += HandleSelectionChanged;
-                HandleSelectionChanged(tapController.Current);
+                return false;
             }
+
+            foreach (var placement in placements)
+            {
+                if (placement.itemId == itemId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Arms placement for a cart item (called by the overlay's cart chip bar). Selecting a
+        // menu line no longer arms placement — the cart is the single staging area.
+        public bool SetPending(string itemId)
+        {
+            if (catalog == null || string.IsNullOrEmpty(itemId) || !catalog.TryGetItem(itemId, out _))
+            {
+                return false;
+            }
+
+            if (pendingItemId == itemId)
+            {
+                return true;
+            }
+
+            pendingItemId = itemId;
+            // Once something is already placed the table has been scanned — skip the
+            // "Scan table" step and let the user place the next dish immediately.
+            scanArmed = placements.Count > 0;
+            pendingSetAtFrame = Time.frameCount;
+            lastPlacementAttemptMissed = false;
+            // Resume screen-center surface tracking so the ghost preview/reticle shows while
+            // the earlier placements stay anchored.
+            surfacePlacementController?.ClearLocked();
+            LogVerbose($"SetPending: pending={itemId} scanArmed={scanArmed}");
+            PendingChanged?.Invoke();
+            return true;
         }
 
         public void ClearPlacement()
         {
-            var wasPresent = activeView != null;
+            var wasPresent = placements.Count > 0;
 
-            if (activeAnchorRoot != null)
+            foreach (var placement in placements)
             {
-                Destroy(activeAnchorRoot);
-            }
-            else if (activeView != null)
-            {
-                Destroy(activeView);
+                DestroyPlacement(placement);
             }
 
-            activeAnchorRoot = null;
-            activeView = null;
-            activeItemId = null;
-            activeBaseScale = 0f;
-            activeScaleMultiplier = 1f;
+            placements.Clear();
             lastPinchDistance = -1f;
             placedAtFrame = -1;
 
             if (wasPresent)
             {
-                surfacePlacementController?.ClearLocked();
-                LogVerbose("ClearPlacement: destroyed existing placement.");
+                if (pendingItemId == null)
+                {
+                    surfacePlacementController?.ClearLocked();
+                }
+
+                LogVerbose("ClearPlacement: destroyed all placements.");
                 PlacementChanged?.Invoke();
+            }
+        }
+
+        public bool RemovePlacement(string itemId)
+        {
+            for (var i = 0; i < placements.Count; i++)
+            {
+                if (placements[i].itemId != itemId)
+                {
+                    continue;
+                }
+
+                DestroyPlacement(placements[i]);
+                placements.RemoveAt(i);
+
+                if (placements.Count == 0 && pendingItemId == null)
+                {
+                    surfacePlacementController?.ClearLocked();
+                }
+
+                LogVerbose($"RemovePlacement: removed {itemId}.");
+                PlacementChanged?.Invoke();
+                return true;
+            }
+
+            return false;
+        }
+
+        private static void DestroyPlacement(Placement placement)
+        {
+            if (placement.anchorRoot != null)
+            {
+                Destroy(placement.anchorRoot);
+            }
+            else if (placement.view != null)
+            {
+                Destroy(placement.view);
             }
         }
 
@@ -179,35 +251,53 @@ namespace MenuViewer.AR
             }
 
             var itemId = pendingItemId;
-            ClearPlacement();
 
-            activeItemId = itemId;
+            // Re-placing an already-placed dish moves it: drop only its old placement.
+            for (var i = placements.Count - 1; i >= 0; i--)
+            {
+                if (placements[i].itemId == itemId)
+                {
+                    DestroyPlacement(placements[i]);
+                    placements.RemoveAt(i);
+                }
+            }
+
+            if (placements.Count >= MaxPlacements)
+            {
+                MarkPlacementAttemptMissed("placement limit reached.");
+                return false;
+            }
+
             pendingItemId = null;
             scanArmed = false;
             lastPlacementAttemptMissed = false;
-            activeBaseScale = item.DefaultScaleMeters;
-            activeScaleMultiplier = 1f;
             lastPinchDistance = -1f;
 
             var rotation = ResolveFaceCameraRotation(surfacePose.position);
-            activeAnchorRoot = new GameObject($"AR Anchor ({activeItemId})");
-            activeAnchorRoot.transform.SetPositionAndRotation(surfacePose.position, rotation);
-            activeAnchorRoot.AddComponent<ARAnchor>();
+            var placement = new Placement
+            {
+                itemId = itemId,
+                baseScale = item.DefaultScaleMeters,
+            };
+            placement.anchorRoot = new GameObject($"AR Anchor ({itemId})");
+            placement.anchorRoot.transform.SetPositionAndRotation(surfacePose.position, rotation);
+            placement.anchorRoot.AddComponent<ARAnchor>();
 
-            activeView = CreateView(item);
-            activeView.transform.SetParent(activeAnchorRoot.transform, false);
-            activeView.transform.localPosition = Vector3.up * verticalLiftMeters;
-            activeView.transform.localRotation = Quaternion.identity;
-            activeView.transform.localScale = Vector3.one * activeBaseScale;
+            placement.view = CreateView(item);
+            placement.view.transform.SetParent(placement.anchorRoot.transform, false);
+            placement.view.transform.localPosition = Vector3.up * verticalLiftMeters;
+            placement.view.transform.localRotation = Quaternion.identity;
+            placement.view.transform.localScale = Vector3.one * placement.baseScale;
 
-            SetViewAlpha(activeView, 0.92f);
+            SetViewAlpha(placement.view, 0.92f);
+            placements.Add(placement);
             placedAtFrame = Time.frameCount;
             ClearPreview();
             surfacePlacementController?.SetLocked(surfacePose);
 
             LogVerbose(anchorManager == null
-                ? $"TryPlacePending: anchored {activeItemId} at worldPos={surfacePose.position}."
-                : $"TryPlacePending: anchored {activeItemId} with ARAnchorManager present at worldPos={surfacePose.position}.");
+                ? $"TryPlacePending: anchored {itemId} at worldPos={surfacePose.position} (total {placements.Count})."
+                : $"TryPlacePending: anchored {itemId} with ARAnchorManager present at worldPos={surfacePose.position} (total {placements.Count}).");
 
             PendingChanged?.Invoke();
             PlacementChanged?.Invoke();
@@ -349,39 +439,18 @@ namespace MenuViewer.AR
 
         private void OnDestroy()
         {
-            if (tapController != null)
-            {
-                tapController.SelectionChanged -= HandleSelectionChanged;
-            }
-
             ClearPlacement();
             ClearPreview();
         }
 
         private void Update()
         {
-            if (activeView == null && activeItemId != null)
-            {
-                LogVerbose($"Update: activeView was destroyed externally (itemId={activeItemId}). Resetting state.");
-                if (activeAnchorRoot != null)
-                {
-                    Destroy(activeAnchorRoot);
-                }
-
-                activeAnchorRoot = null;
-                activeItemId = null;
-                activeBaseScale = 0f;
-                activeScaleMultiplier = 1f;
-                lastPinchDistance = -1f;
-                placedAtFrame = -1;
-                surfacePlacementController?.ClearLocked();
-                PlacementChanged?.Invoke();
-            }
+            PruneExternallyDestroyedPlacements();
 
             UpdatePinchScale();
             UpdatePendingPreview();
 
-            if (activeView == null && pendingItemId == null)
+            if (placements.Count == 0 && pendingItemId == null)
             {
                 return;
             }
@@ -425,27 +494,69 @@ namespace MenuViewer.AR
                 return;
             }
 
-            if (activeView != null && TryHandleTapToRemove(tapPoint))
+            if (placements.Count > 0 && TryHandleTapToRemove(tapPoint))
             {
                 return;
             }
         }
 
+        private void PruneExternallyDestroyedPlacements()
+        {
+            var removedDead = false;
+            for (var i = placements.Count - 1; i >= 0; i--)
+            {
+                if (placements[i].view != null)
+                {
+                    continue;
+                }
+
+                LogVerbose($"Update: view was destroyed externally (itemId={placements[i].itemId}). Removing placement.");
+                if (placements[i].anchorRoot != null)
+                {
+                    Destroy(placements[i].anchorRoot);
+                }
+
+                placements.RemoveAt(i);
+                removedDead = true;
+            }
+
+            if (!removedDead)
+            {
+                return;
+            }
+
+            if (placements.Count == 0)
+            {
+                lastPinchDistance = -1f;
+                placedAtFrame = -1;
+                if (pendingItemId == null)
+                {
+                    surfacePlacementController?.ClearLocked();
+                }
+            }
+
+            PlacementChanged?.Invoke();
+        }
+
         private void UpdatePinchScale()
         {
-            if (activeView == null)
+            if (placements.Count == 0)
             {
                 lastPinchDistance = -1f;
                 return;
             }
 
             float scaleDelta = 0f;
+            Vector2 focusPoint = default;
+            var hasFocusPoint = false;
 
 #if UNITY_EDITOR
             var scroll = Input.GetAxis("Mouse ScrollWheel");
             if (Mathf.Abs(scroll) > 0f)
             {
                 scaleDelta = scroll * ScrollWheelScaleSpeed;
+                focusPoint = Input.mousePosition;
+                hasFocusPoint = true;
             }
 #else
             if (Input.touchCount == 2)
@@ -460,6 +571,8 @@ namespace MenuViewer.AR
                 }
 
                 lastPinchDistance = currentDistance;
+                focusPoint = (t0.position + t1.position) * 0.5f;
+                hasFocusPoint = true;
             }
             else
             {
@@ -472,11 +585,59 @@ namespace MenuViewer.AR
                 return;
             }
 
-            activeScaleMultiplier = Mathf.Clamp(
-                activeScaleMultiplier + scaleDelta,
+            var target = FindNearestPlacement(hasFocusPoint ? focusPoint : (Vector2?)null);
+            if (target == null || target.view == null)
+            {
+                return;
+            }
+
+            target.scaleMultiplier = Mathf.Clamp(
+                target.scaleMultiplier + scaleDelta,
                 MinScaleMultiplier,
                 MaxScaleMultiplier);
-            activeView.transform.localScale = Vector3.one * (activeBaseScale * activeScaleMultiplier);
+            target.view.transform.localScale = Vector3.one * (target.baseScale * target.scaleMultiplier);
+        }
+
+        // The gesture applies to the placement nearest the pinch midpoint (screen-space);
+        // falls back to the most recently placed model when nothing projects in front of
+        // the camera or no focus point is available.
+        private Placement FindNearestPlacement(Vector2? screenFocusPoint)
+        {
+            if (placements.Count == 0)
+            {
+                return null;
+            }
+
+            var fallback = placements[placements.Count - 1];
+            if (!screenFocusPoint.HasValue || arCamera == null)
+            {
+                return fallback;
+            }
+
+            Placement best = null;
+            var bestDistance = float.PositiveInfinity;
+            foreach (var placement in placements)
+            {
+                if (placement.view == null)
+                {
+                    continue;
+                }
+
+                var screenPoint = arCamera.WorldToScreenPoint(placement.view.transform.position);
+                if (screenPoint.z <= 0f)
+                {
+                    continue;
+                }
+
+                var distance = Vector2.Distance(screenFocusPoint.Value, new Vector2(screenPoint.x, screenPoint.y));
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = placement;
+                }
+            }
+
+            return best ?? fallback;
         }
 
         private bool TryHandleTapToPlace(Vector2 tapPoint)
@@ -751,11 +912,19 @@ namespace MenuViewer.AR
                 return false;
             }
 
-            if (hit.transform == activeView.transform || hit.transform.IsChildOf(activeView.transform))
+            foreach (var placement in placements)
             {
-                LogVerbose("TryHandleTapToRemove: tap hit active placement.");
-                ClearPlacement();
-                return true;
+                if (placement.view == null)
+                {
+                    continue;
+                }
+
+                if (hit.transform == placement.view.transform || hit.transform.IsChildOf(placement.view.transform))
+                {
+                    LogVerbose($"TryHandleTapToRemove: tap hit placement {placement.itemId}.");
+                    RemovePlacement(placement.itemId);
+                    return true;
+                }
             }
 
             return false;
@@ -884,41 +1053,6 @@ namespace MenuViewer.AR
             {
                 collider.enabled = false;
             }
-        }
-
-        private void HandleSelectionChanged(MenuTapSelectionController.TapSelection? selection)
-        {
-            // Selection loss (idle timeout while the camera pans to the table, tap on empty
-            // space, card close) must NOT cancel an armed placement — the user is mid-flow.
-            // Pending is replaced by a new dish selection, consumed by placement, or
-            // cancelled explicitly via ClearPending().
-            if (!selection.HasValue || !selection.Value.hasItem)
-            {
-                return;
-            }
-
-            var match = selection.Value.match;
-            if (catalog == null || !catalog.TryGetItem(match.itemId, out _))
-            {
-                return;
-            }
-
-            if (activeView != null && activeItemId == match.itemId)
-            {
-                return;
-            }
-
-            if (pendingItemId == match.itemId)
-            {
-                return;
-            }
-
-            LogVerbose($"HandleSelectionChanged: pending={match.itemId} ARSession.state={ARSession.state}");
-            pendingItemId = match.itemId;
-            scanArmed = false;
-            pendingSetAtFrame = Time.frameCount;
-            lastPlacementAttemptMissed = false;
-            PendingChanged?.Invoke();
         }
 
         private Quaternion ResolveFaceCameraRotation(Vector3 modelWorldPosition)
