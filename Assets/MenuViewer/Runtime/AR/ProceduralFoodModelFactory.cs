@@ -5,6 +5,10 @@ namespace MenuViewer.AR
 {
     public static class ProceduralFoodModelFactory
     {
+        // Diameter (in local units) of the procedural plate, used as the normalization
+        // target so imported models render at the same on-table size as procedural dishes.
+        private const float ProceduralPlateFootprint = 1.5f;
+
         public static GameObject CreateView(FoodItemDefinition item)
         {
             var root = new GameObject(item != null ? item.DisplayName + " AR View" : "Food AR View");
@@ -20,6 +24,23 @@ namespace MenuViewer.AR
 
             content.name = item.ModelPrefab != null ? item.ModelPrefab.name : "Procedural Model";
             content.transform.SetParent(root.transform, false);
+
+            if (item.ModelPrefab != null)
+            {
+                // Imported glTF/GLB models often arrive rotated (e.g. Blender Z-up authoring).
+                // Apply the per-item orientation correction on the model child so the root the
+                // presenter manages (it forces identity rotation) keeps the fix.
+                if (item.ModelRotationEuler != Vector3.zero)
+                {
+                    content.transform.localRotation = Quaternion.Euler(item.ModelRotationEuler);
+                }
+
+                // GLB models are authored at arbitrary scales, so the presenter's uniform
+                // DefaultScaleMeters multiplier (tuned for the ~1.5-unit procedural dishes)
+                // renders them as a speck (or a wall). Normalize the footprint to match the
+                // procedural plate so DefaultScaleMeters means the same thing for every dish.
+                NormalizeModelFootprint(content, ProceduralPlateFootprint);
+            }
 
             NormalizeBottomCentered(root);
             EnsureInteractiveCollider(root);
@@ -238,6 +259,29 @@ namespace MenuViewer.AR
                 bounds.size.x / Mathf.Max(0.0001f, view.transform.lossyScale.x),
                 bounds.size.y / Mathf.Max(0.0001f, view.transform.lossyScale.y),
                 bounds.size.z / Mathf.Max(0.0001f, view.transform.lossyScale.z));
+        }
+
+        private static void NormalizeModelFootprint(GameObject content, float targetFootprint)
+        {
+            var renderers = content.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+            {
+                return;
+            }
+
+            var bounds = renderers[0].bounds;
+            for (var i = 1; i < renderers.Length; i++)
+            {
+                bounds.Encapsulate(renderers[i].bounds);
+            }
+
+            var footprint = Mathf.Max(bounds.size.x, bounds.size.z);
+            if (footprint <= 0.0001f)
+            {
+                return;
+            }
+
+            content.transform.localScale *= targetFootprint / footprint;
         }
 
         private static void NormalizeBottomCentered(GameObject root)

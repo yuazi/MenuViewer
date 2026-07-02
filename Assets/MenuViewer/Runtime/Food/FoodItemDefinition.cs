@@ -15,6 +15,7 @@ namespace MenuViewer.Food
         [SerializeField] private Sprite thumbnail;
         [SerializeField] private GameObject modelPrefab;
         [SerializeField] private float defaultScaleMeters = 0.12f;
+        [SerializeField] private Vector3 modelRotationEuler;
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -25,6 +26,7 @@ namespace MenuViewer.Food
         public Sprite Thumbnail => thumbnail;
         public GameObject ModelPrefab => modelPrefab;
         public float DefaultScaleMeters => defaultScaleMeters <= 0f ? 0.12f : defaultScaleMeters;
+        public Vector3 ModelRotationEuler => modelRotationEuler;
 
         public static FoodItemDefinition Create(
             string id,
@@ -35,7 +37,8 @@ namespace MenuViewer.Food
             DietTag[] dietTags,
             float defaultScaleMeters = 0.12f,
             Sprite thumbnail = null,
-            GameObject modelPrefab = null)
+            GameObject modelPrefab = null,
+            Vector3 modelRotationEuler = default)
         {
             return new FoodItemDefinition
             {
@@ -47,7 +50,8 @@ namespace MenuViewer.Food
                 dietTags = dietTags ?? Array.Empty<DietTag>(),
                 defaultScaleMeters = defaultScaleMeters,
                 thumbnail = thumbnail,
-                modelPrefab = modelPrefab
+                modelPrefab = modelPrefab,
+                modelRotationEuler = modelRotationEuler
             };
         }
     }

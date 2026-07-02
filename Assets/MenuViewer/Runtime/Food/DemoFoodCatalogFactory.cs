@@ -12,6 +12,19 @@ namespace MenuViewer.Food
             return catalog;
         }
 
+        private static GameObject LoadModel(string resourcesPath)
+        {
+            var prefab = Resources.Load<GameObject>(resourcesPath);
+            if (prefab == null)
+            {
+                Debug.LogWarning(
+                    $"[MenuViewer] Food model not found at Resources/{resourcesPath}. " +
+                    "Falling back to the procedural model.");
+            }
+
+            return prefab;
+        }
+
         public static FoodItemDefinition[] CreateItems()
         {
             return new[]
@@ -50,7 +63,13 @@ namespace MenuViewer.Food
                     new[] { "chicken ramen", "ramen chicken", "shoyu chicken ramen", "chicken rarnen", "chicken rannen" },
                     720,
                     new[] { AllergyTag.Gluten, AllergyTag.Egg, AllergyTag.Soy },
-                    new DietTag[0]),
+                    new DietTag[0],
+                    modelPrefab: LoadModel("FoodModels/240908_betokon_ramen"),
+                    // glTFast already applies the Y-up conversion, so a clean GLB needs no
+                    // correction. The global ~90° view-axis roll is handled in
+                    // ArCameraPoseDriver, not here. If the bowl still sits on its side after
+                    // that fix, set this to a per-model offset (e.g. new Vector3(-90f, 0f, 0f)).
+                    modelRotationEuler: Vector3.zero),
                 FoodItemDefinition.Create(
                     "salmon_sushi",
                     "Salmon Sushi",
