@@ -4,6 +4,11 @@ namespace MenuViewer.Food
 {
     public static class DemoFoodCatalogFactory
     {
+        private static GameObject LoadModel(string id)
+        {
+            return Resources.Load<GameObject>("Models/" + id);
+        }
+
         public static FoodCatalog CreateCatalog()
         {
             var catalog = ScriptableObject.CreateInstance<FoodCatalog>();
@@ -29,7 +34,8 @@ namespace MenuViewer.Food
                     new[] { "caesar salad", "chicken caesar salad", "ceasar salad", "caeser salad", "coesar salad" },
                     520,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg, AllergyTag.Fish },
-                    new DietTag[0]),
+                    new DietTag[0],
+                    modelPrefab: LoadModel("caesar_salad")),
                 FoodItemDefinition.Create(
                     "veggie_burger",
                     "Veggie Burger",
@@ -50,14 +56,16 @@ namespace MenuViewer.Food
                     new[] { "chicken ramen", "ramen chicken", "shoyu chicken ramen", "chicken rarnen", "chicken rannen" },
                     720,
                     new[] { AllergyTag.Gluten, AllergyTag.Egg, AllergyTag.Soy },
-                    new DietTag[0]),
+                    new DietTag[0],
+                    modelPrefab: LoadModel("chicken_ramen")),
                 FoodItemDefinition.Create(
                     "salmon_sushi",
                     "Salmon Sushi",
                     new[] { "salmon sushi", "sake sushi", "salmon nigiri" },
                     410,
                     new[] { AllergyTag.Fish, AllergyTag.Soy },
-                    new DietTag[0]),
+                    new DietTag[0],
+                    modelPrefab: LoadModel("salmon_sushi")),
                 FoodItemDefinition.Create(
                     "beef_tacos",
                     "Beef Tacos",
@@ -85,7 +93,8 @@ namespace MenuViewer.Food
                     new[] { "chocolate cake", "dark chocolate cake", "chocolate lava cake" },
                     430,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg, AllergyTag.Nuts },
-                    new[] { DietTag.Vegetarian }),
+                    new[] { DietTag.Vegetarian },
+                    modelPrefab: LoadModel("chocolate_cake")),
                 FoodItemDefinition.Create(
                     "tomato_soup",
                     "Tomato Soup",
