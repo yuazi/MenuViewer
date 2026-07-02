@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="20" result="Passed" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-07-02 11:51:24Z" end-time="2026-07-02 11:51:25Z" duration="0.6208841">
-  <test-suite type="TestSuite" id="1029" name="MenuViewer" fullname="MenuViewer" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 11:51:24Z" end-time="2026-07-02 11:51:25Z" duration="0.620884" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="20" result="Passed" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:37Z" duration="0.5828776">
+  <test-suite type="TestSuite" id="1029" name="MenuViewer" fullname="MenuViewer" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:37Z" duration="0.582878" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="PlayMode" />
     </properties>
-    <test-suite type="Assembly" id="1022" name="MenuViewer.PlayMode.Tests.dll" fullname="/Users/yusufabdulaziz/Desktop/project/MenuViewer/Library/ScriptAssemblies/MenuViewer.PlayMode.Tests.dll" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 11:51:24Z" end-time="2026-07-02 11:51:25Z" duration="0.615750" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1022" name="MenuViewer.PlayMode.Tests.dll" fullname="/Users/yusufabdulaziz/Desktop/project/MenuViewer/Library/ScriptAssemblies/MenuViewer.PlayMode.Tests.dll" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:37Z" duration="0.576943" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="19418" />
+        <property name="_PID" value="24551" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="PlayMode" />
         <property name="EditorOnly" value="False" />
       </properties>
-      <test-suite type="TestSuite" id="1023" name="MenuViewer" fullname="MenuViewer" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 11:51:24Z" end-time="2026-07-02 11:51:25Z" duration="0.615001" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1023" name="MenuViewer" fullname="MenuViewer" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:37Z" duration="0.575977" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1024" name="Tests" fullname="MenuViewer.Tests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 11:51:24Z" end-time="2026-07-02 11:51:25Z" duration="0.614594" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1024" name="Tests" fullname="MenuViewer.Tests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:37Z" duration="0.575507" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestSuite" id="1025" name="PlayMode" fullname="MenuViewer.Tests.PlayMode" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 11:51:24Z" end-time="2026-07-02 11:51:25Z" duration="0.614219" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestSuite" id="1025" name="PlayMode" fullname="MenuViewer.Tests.PlayMode" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:37Z" duration="0.574916" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-suite type="TestFixture" id="1001" name="MenuDetectionPipelinePlayModeTests" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 11:51:24Z" end-time="2026-07-02 11:51:25Z" duration="0.613224" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1001" name="MenuDetectionPipelinePlayModeTests" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:37Z" duration="0.573922" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1013" name="ArPlaneVisualizer_BoundPresenterTracksPendingAndPlacedState" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPlaneVisualizer_BoundPresenterTracksPendingAndPlacedState" methodname="ArPlaneVisualizer_BoundPresenterTracksPendingAndPlacedState" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1564513231" result="Passed" start-time="2026-07-02 11:51:24Z" end-time="2026-07-02 11:51:25Z" duration="0.548416" asserts="0">
+              <test-case id="1013" name="ArPlaneVisualizer_BoundPresenterTracksPendingAndPlacedState" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPlaneVisualizer_BoundPresenterTracksPendingAndPlacedState" methodname="ArPlaneVisualizer_BoundPresenterTracksPendingAndPlacedState" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1371084091" result="Passed" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:36Z" duration="0.038126" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -28,7 +28,7 @@
                 <output><![CDATA[ARAnchor component on AR Anchor (caesar_salad) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1012" name="ArPresenter_ClearPlacementRemovesAllViews" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_ClearPlacementRemovesAllViews" methodname="ArPresenter_ClearPlacementRemovesAllViews" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1860190668" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.004868" asserts="0">
+              <test-case id="1012" name="ArPresenter_ClearPlacementRemovesAllViews" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_ClearPlacementRemovesAllViews" methodname="ArPresenter_ClearPlacementRemovesAllViews" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="93557853" result="Passed" start-time="2026-07-02 12:29:36Z" end-time="2026-07-02 12:29:37Z" duration="0.481507" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -38,7 +38,7 @@
 ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1005" name="ArPresenter_CreatesProceduralModelOnlyForArmedKnownDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_CreatesProceduralModelOnlyForArmedKnownDish" methodname="ArPresenter_CreatesProceduralModelOnlyForArmedKnownDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1192193542" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.003252" asserts="0">
+              <test-case id="1005" name="ArPresenter_CreatesProceduralModelOnlyForArmedKnownDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_CreatesProceduralModelOnlyForArmedKnownDish" methodname="ArPresenter_CreatesProceduralModelOnlyForArmedKnownDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="106913738" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.004630" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -47,14 +47,14 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
                 <output><![CDATA[ARAnchor component on AR Anchor (caesar_salad) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1017" name="ArPresenter_InfinitePlaneWithoutKnownPlaneDoesNotPlacePendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_InfinitePlaneWithoutKnownPlaneDoesNotPlacePendingDish" methodname="ArPresenter_InfinitePlaneWithoutKnownPlaneDoesNotPlacePendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="280391987" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.002643" asserts="0">
+              <test-case id="1017" name="ArPresenter_InfinitePlaneWithoutKnownPlaneDoesNotPlacePendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_InfinitePlaneWithoutKnownPlaneDoesNotPlacePendingDish" methodname="ArPresenter_InfinitePlaneWithoutKnownPlaneDoesNotPlacePendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="116797449" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.002854" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1007" name="ArPresenter_ModelPrefabCreatesBottomCenteredScaledView" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_ModelPrefabCreatesBottomCenteredScaledView" methodname="ArPresenter_ModelPrefabCreatesBottomCenteredScaledView" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1593169987" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.003933" asserts="0">
+              <test-case id="1007" name="ArPresenter_ModelPrefabCreatesBottomCenteredScaledView" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_ModelPrefabCreatesBottomCenteredScaledView" methodname="ArPresenter_ModelPrefabCreatesBottomCenteredScaledView" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="822374985" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.003733" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -63,21 +63,21 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
                 <output><![CDATA[ARAnchor component on AR Anchor (known_dish) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1018" name="ArPresenter_NonPlaneRaycastHitsDoNotPlacePendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_NonPlaneRaycastHitsDoNotPlacePendingDish" methodname="ArPresenter_NonPlaneRaycastHitsDoNotPlacePendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="357559389" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.001812" asserts="0">
+              <test-case id="1018" name="ArPresenter_NonPlaneRaycastHitsDoNotPlacePendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_NonPlaneRaycastHitsDoNotPlacePendingDish" methodname="ArPresenter_NonPlaneRaycastHitsDoNotPlacePendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1734359141" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.001529" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1014" name="ArPresenter_NoValidPlacementHit_LeavesPlacementPendingAndSetsMissHint" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_NoValidPlacementHit_LeavesPlacementPendingAndSetsMissHint" methodname="ArPresenter_NoValidPlacementHit_LeavesPlacementPendingAndSetsMissHint" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="88354735" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.001474" asserts="0">
+              <test-case id="1014" name="ArPresenter_NoValidPlacementHit_LeavesPlacementPendingAndSetsMissHint" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_NoValidPlacementHit_LeavesPlacementPendingAndSetsMissHint" methodname="ArPresenter_NoValidPlacementHit_LeavesPlacementPendingAndSetsMissHint" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1764723555" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.000996" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1008" name="ArPresenter_PlacementPersistsAfterSelectionClears" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_PlacementPersistsAfterSelectionClears" methodname="ArPresenter_PlacementPersistsAfterSelectionClears" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="806605172" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.004340" asserts="0">
+              <test-case id="1008" name="ArPresenter_PlacementPersistsAfterSelectionClears" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_PlacementPersistsAfterSelectionClears" methodname="ArPresenter_PlacementPersistsAfterSelectionClears" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="567743535" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.003677" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -86,7 +86,7 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
                 <output><![CDATA[ARAnchor component on AR Anchor (caesar_salad) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1009" name="ArPresenter_PlacingSecondDishKeepsBothModels" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_PlacingSecondDishKeepsBothModels" methodname="ArPresenter_PlacingSecondDishKeepsBothModels" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1352980513" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.002889" asserts="0">
+              <test-case id="1009" name="ArPresenter_PlacingSecondDishKeepsBothModels" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_PlacingSecondDishKeepsBothModels" methodname="ArPresenter_PlacingSecondDishKeepsBothModels" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1656440968" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.002655" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -96,7 +96,7 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
 ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1016" name="ArPresenter_PlaneBoundsRaycastPlacesPendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_PlaneBoundsRaycastPlacesPendingDish" methodname="ArPresenter_PlaneBoundsRaycastPlacesPendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1981436096" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.002104" asserts="0">
+              <test-case id="1016" name="ArPresenter_PlaneBoundsRaycastPlacesPendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_PlaneBoundsRaycastPlacesPendingDish" methodname="ArPresenter_PlaneBoundsRaycastPlacesPendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="315019489" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.001779" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -105,7 +105,7 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
                 <output><![CDATA[ARAnchor component on AR Anchor (caesar_salad) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1015" name="ArPresenter_PlanePolygonRaycastPlacesPendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_PlanePolygonRaycastPlacesPendingDish" methodname="ArPresenter_PlanePolygonRaycastPlacesPendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1645482925" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.002229" asserts="0">
+              <test-case id="1015" name="ArPresenter_PlanePolygonRaycastPlacesPendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_PlanePolygonRaycastPlacesPendingDish" methodname="ArPresenter_PlanePolygonRaycastPlacesPendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="459275629" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.002227" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -114,7 +114,7 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
                 <output><![CDATA[ARAnchor component on AR Anchor (caesar_salad) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1006" name="ArPresenter_ProceduralFallbackUsesDishSpecificGeometry" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_ProceduralFallbackUsesDishSpecificGeometry" methodname="ArPresenter_ProceduralFallbackUsesDishSpecificGeometry" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="581267706" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.001963" asserts="0">
+              <test-case id="1006" name="ArPresenter_ProceduralFallbackUsesDishSpecificGeometry" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_ProceduralFallbackUsesDishSpecificGeometry" methodname="ArPresenter_ProceduralFallbackUsesDishSpecificGeometry" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1208275411" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.001999" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -123,7 +123,7 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
                 <output><![CDATA[ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1011" name="ArPresenter_RemovePlacementRemovesOnlyThatDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_RemovePlacementRemovesOnlyThatDish" methodname="ArPresenter_RemovePlacementRemovesOnlyThatDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1820784077" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.003059" asserts="0">
+              <test-case id="1011" name="ArPresenter_RemovePlacementRemovesOnlyThatDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_RemovePlacementRemovesOnlyThatDish" methodname="ArPresenter_RemovePlacementRemovesOnlyThatDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1569196062" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.002556" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -133,7 +133,7 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
 ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1010" name="ArPresenter_RePlacingSameDishMovesItInsteadOfDuplicating" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_RePlacingSameDishMovesItInsteadOfDuplicating" methodname="ArPresenter_RePlacingSameDishMovesItInsteadOfDuplicating" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1007787575" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.004749" asserts="0">
+              <test-case id="1010" name="ArPresenter_RePlacingSameDishMovesItInsteadOfDuplicating" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_RePlacingSameDishMovesItInsteadOfDuplicating" methodname="ArPresenter_RePlacingSameDishMovesItInsteadOfDuplicating" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1412297125" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.002301" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -143,21 +143,21 @@ ARAnchor component on AR Anchor (margherita_pizza) has failed to add itself to t
 ARAnchor component on AR Anchor (caesar_salad) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1019" name="ArPresenter_SurfacePreviewStateCreatesGhostPreview" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_SurfacePreviewStateCreatesGhostPreview" methodname="ArPresenter_SurfacePreviewStateCreatesGhostPreview" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="866849216" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.002901" asserts="0">
+              <test-case id="1019" name="ArPresenter_SurfacePreviewStateCreatesGhostPreview" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_SurfacePreviewStateCreatesGhostPreview" methodname="ArPresenter_SurfacePreviewStateCreatesGhostPreview" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1483353793" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.002418" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1020" name="ArPresenter_SurfacePreviewStateDoesNotPlacePendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_SurfacePreviewStateDoesNotPlacePendingDish" methodname="ArPresenter_SurfacePreviewStateDoesNotPlacePendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="296670345" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.001729" asserts="0">
+              <test-case id="1020" name="ArPresenter_SurfacePreviewStateDoesNotPlacePendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_SurfacePreviewStateDoesNotPlacePendingDish" methodname="ArPresenter_SurfacePreviewStateDoesNotPlacePendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="287062586" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.001240" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1021" name="ArPresenter_SurfaceReadyStatePlacesPendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_SurfaceReadyStatePlacesPendingDish" methodname="ArPresenter_SurfaceReadyStatePlacesPendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1836174001" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.002919" asserts="0">
+              <test-case id="1021" name="ArPresenter_SurfaceReadyStatePlacesPendingDish" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.ArPresenter_SurfaceReadyStatePlacesPendingDish" methodname="ArPresenter_SurfaceReadyStatePlacesPendingDish" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="32302819" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.001728" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
@@ -166,21 +166,21 @@ ARAnchor component on AR Anchor (caesar_salad) has failed to add itself to the a
                 <output><![CDATA[ARAnchor component on AR Anchor (caesar_salad) has failed to add itself to the anchor subsystem, and will be disabled. To avoid this possibility, you should use ARAnchorManager.TryAddAnchorAsync instead of adding the AR Anchor component to GameObjects at runtime.
 ]]></output>
               </test-case>
-              <test-case id="1004" name="Overlay_FormatsTogglesIntoBadgeText" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.Overlay_FormatsTogglesIntoBadgeText" methodname="Overlay_FormatsTogglesIntoBadgeText" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="997086372" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.003703" asserts="0">
+              <test-case id="1004" name="Overlay_FormatsTogglesIntoBadgeText" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.Overlay_FormatsTogglesIntoBadgeText" methodname="Overlay_FormatsTogglesIntoBadgeText" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1641237855" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.003530" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1003" name="Pipeline_PublishesRawUnknownTextWithoutFoodMatch" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.Pipeline_PublishesRawUnknownTextWithoutFoodMatch" methodname="Pipeline_PublishesRawUnknownTextWithoutFoodMatch" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1844782352" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.001607" asserts="0">
+              <test-case id="1003" name="Pipeline_PublishesRawUnknownTextWithoutFoodMatch" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.Pipeline_PublishesRawUnknownTextWithoutFoodMatch" methodname="Pipeline_PublishesRawUnknownTextWithoutFoodMatch" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1697138921" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.001506" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1002" name="Pipeline_PublishesStableMatchesFromFakeOcr" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.Pipeline_PublishesStableMatchesFromFakeOcr" methodname="Pipeline_PublishesStableMatchesFromFakeOcr" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="193778729" result="Passed" start-time="2026-07-02 11:51:25Z" end-time="2026-07-02 11:51:25Z" duration="0.002603" asserts="0">
+              <test-case id="1002" name="Pipeline_PublishesStableMatchesFromFakeOcr" fullname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests.Pipeline_PublishesStableMatchesFromFakeOcr" methodname="Pipeline_PublishesStableMatchesFromFakeOcr" classname="MenuViewer.Tests.PlayMode.MenuDetectionPipelinePlayModeTests" runstate="Runnable" seed="1946308470" result="Passed" start-time="2026-07-02 12:29:37Z" end-time="2026-07-02 12:29:37Z" duration="0.001989" asserts="0">
                 <properties>
                   <property name="_JOINTYPE" value="UnityCombinatorial" />
                   <property name="retryIteration" value="0" />

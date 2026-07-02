@@ -102,7 +102,10 @@ namespace MenuViewer.Tests.PlayMode
             Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));
             var view = GameObject.Find("Caesar Salad AR View");
             Assert.IsNotNull(view);
-            Assert.IsNotNull(FindChild(view.transform, "Lettuce"));
+            // Caesar salad ships an imported GLB model, so assert on the normalized view
+            // (renderers + interaction collider) rather than procedural child geometry.
+            Assert.That(view.GetComponentsInChildren<Renderer>().Length, Is.GreaterThan(0));
+            Assert.IsNotNull(view.GetComponentInChildren<Collider>());
             Assert.IsTrue(rig.Presenter.HasPlacement);
             Assert.IsNull(rig.Presenter.PendingItemId);
 
