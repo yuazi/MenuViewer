@@ -80,6 +80,12 @@ namespace MenuViewer.Ocr
                 OcrRecognitionResult result;
                 lock (resultLock)
                 {
+                    if (!running)
+                    {
+                        pendingResults.Clear();
+                        return;
+                    }
+
                     if (pendingResults.Count == 0)
                     {
                         return;

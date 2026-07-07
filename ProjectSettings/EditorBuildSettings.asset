@@ -9,6 +9,7 @@ EditorBuildSettings:
     path: Assets/Scenes/MenuViewer.unity
     guid: 892ef7c72f0f4520a7a788575f7faa0a
   m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: c6f1db59680d7eb4fb9c4a3f7c7a213d, type: 2}
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 6883d2c0883294236b3c59b6f7f167f3, type: 2}
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 0868c42f068d34e8f9a76b8ae5c458d7, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 7039c5dac99254b7a95151bfd5c7139c, type: 2}

@@ -44,6 +44,7 @@ namespace MenuViewer.AR
 
             NormalizeBottomCentered(root);
             EnsureInteractiveCollider(root);
+            root.AddComponent<SlowSpin>();
             return root;
         }
 
