@@ -43,7 +43,7 @@ namespace MenuViewer.AR
             }
 
             transform.localPosition = device.devicePosition.ReadValue();
-            transform.localRotation = rotation;
+            transform.localRotation = rotation * SensorToScreenRotation(Screen.orientation);
 
             if (!loggedFirstPose)
             {
@@ -52,5 +52,26 @@ namespace MenuViewer.AR
             }
         }
 
+        /// <summary>
+        /// ARKit delivers the <see cref="HandheldARInputDevice"/> pose in the landscape-right
+        /// sensor frame, while AR Foundation's per-frame projection matrix is corrected for the
+        /// interface orientation. Without compensation all 3D content is rolled about the view
+        /// axis (≈90° in portrait — planes/reticle stand up instead of lying on the table) while
+        /// the camera feed and OnGUI overlays stay upright and mask it. Post-multiplying this roll
+        /// about the camera's forward (view) axis brings the 3D content back into the interface frame.
+        /// </summary>
+        public static Quaternion SensorToScreenRotation(ScreenOrientation orientation)
+        {
+            float roll = orientation switch
+            {
+                ScreenOrientation.Portrait => 90f,
+                ScreenOrientation.PortraitUpsideDown => -90f,
+                ScreenOrientation.LandscapeLeft => 180f,
+                ScreenOrientation.LandscapeRight => 0f,
+                _ => 90f
+            };
+
+            return Quaternion.AngleAxis(roll, Vector3.forward);
+        }
     }
 }

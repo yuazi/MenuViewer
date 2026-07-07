@@ -4,17 +4,25 @@ namespace MenuViewer.Food
 {
     public static class DemoFoodCatalogFactory
     {
-        private static GameObject LoadModel(string id)
-        {
-            return Resources.Load<GameObject>("Models/" + id);
-        }
-
         public static FoodCatalog CreateCatalog()
         {
             var catalog = ScriptableObject.CreateInstance<FoodCatalog>();
             catalog.name = "Demo Food Catalog";
             catalog.Initialize(CreateItems());
             return catalog;
+        }
+
+        private static GameObject LoadModel(string resourcesPath)
+        {
+            var prefab = Resources.Load<GameObject>(resourcesPath);
+            if (prefab == null)
+            {
+                Debug.LogWarning(
+                    $"[MenuViewer] Food model not found at Resources/{resourcesPath}. " +
+                    "Falling back to the procedural model.");
+            }
+
+            return prefab;
         }
 
         public static FoodItemDefinition[] CreateItems()
@@ -35,7 +43,7 @@ namespace MenuViewer.Food
                     520,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg, AllergyTag.Fish },
                     new DietTag[0],
-                    modelPrefab: LoadModel("caesar_salad")),
+                    modelPrefab: LoadModel("FoodModels/caesar__salad")),
                 FoodItemDefinition.Create(
                     "veggie_burger",
                     "Veggie Burger",
@@ -57,7 +65,12 @@ namespace MenuViewer.Food
                     720,
                     new[] { AllergyTag.Gluten, AllergyTag.Egg, AllergyTag.Soy },
                     new DietTag[0],
-                    modelPrefab: LoadModel("chicken_ramen")),
+                    modelPrefab: LoadModel("FoodModels/spicy_chicken_ramen"),
+                    // glTFast already applies the Y-up conversion, so a clean GLB needs no
+                    // correction. The global ~90° view-axis roll is handled in
+                    // ArCameraPoseDriver, not here. If the bowl still sits on its side after
+                    // that fix, set this to a per-model offset (e.g. new Vector3(-90f, 0f, 0f)).
+                    modelRotationEuler: Vector3.zero),
                 FoodItemDefinition.Create(
                     "salmon_sushi",
                     "Salmon Sushi",
@@ -65,7 +78,7 @@ namespace MenuViewer.Food
                     410,
                     new[] { AllergyTag.Fish, AllergyTag.Soy },
                     new DietTag[0],
-                    modelPrefab: LoadModel("salmon_sushi")),
+                    modelPrefab: LoadModel("FoodModels/stylized_salmon_nigiri_sushi_pbr_learning")),
                 FoodItemDefinition.Create(
                     "beef_tacos",
                     "Beef Tacos",
@@ -94,7 +107,7 @@ namespace MenuViewer.Food
                     430,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg, AllergyTag.Nuts },
                     new[] { DietTag.Vegetarian },
-                    modelPrefab: LoadModel("chocolate_cake")),
+                    modelPrefab: LoadModel("FoodModels/chocolate_cake")),
                 FoodItemDefinition.Create(
                     "tomato_soup",
                     "Tomato Soup",
