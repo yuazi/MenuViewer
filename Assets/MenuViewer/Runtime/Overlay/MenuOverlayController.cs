@@ -11,11 +11,13 @@ namespace MenuViewer.Overlay
     public sealed class MenuOverlayController : MonoBehaviour
     {
         private const float CardWidthLimit = 520f;
-        private const float CardHeight = 118f;
-        private const float CardGap = 8f;
+        private const float CardHeight = 164f;
         private const float CardAnchorGap = 10f;
         private const float ScreenMargin = 12f;
         private const float StatusPanelWidth = 340f;
+        private const float CartChipHeight = 48f;
+        private const float CartChipGap = 8f;
+        private const float CartRemoveWidth = 44f;
 
         private const float LowConfidenceThreshold = 0.55f;
 
@@ -32,6 +34,7 @@ namespace MenuViewer.Overlay
         private IReadOnlyList<MenuViewer.Ocr.RecognizedTextLine> rawLines = new List<MenuViewer.Ocr.RecognizedTextLine>();
         private MenuTapSelectionController.TapSelection? currentSelection;
         private UserAllergenProfile myAllergens;
+        private ShoppingCart cart;
         private bool panelExpanded;
         private GUIStyle badgeStyle;
         private GUIStyle badgeTitleStyle;
@@ -43,6 +46,7 @@ namespace MenuViewer.Overlay
         private GUIStyle panelToggleStyle;
         private GUIStyle panelButtonStyle;
         private GUIStyle iconButtonStyle;
+        private GUIStyle cartChipButtonStyle;
         private Texture2D pixelTexture;
         private readonly Dictionary<string, Texture2D> placeholderTextures = new Dictionary<string, Texture2D>();
         // Pixel-space (GUI top-left origin) rects of interactive controls drawn last repaint.
@@ -64,7 +68,8 @@ namespace MenuViewer.Overlay
             AllergenPickerOverlay picker = null,
             ArFoodAnchorPresenter anchorPresenter = null,
             ArPlaneVisualizationController planeVisualizer = null,
-            ArSurfacePlacementController surfaceController = null)
+            ArSurfacePlacementController surfaceController = null,
+            ShoppingCart shoppingCart = null)
         {
             if (pipeline != null)
             {
@@ -108,6 +113,7 @@ namespace MenuViewer.Overlay
             foodAnchorPresenter = anchorPresenter;
             planeVisualizationController = planeVisualizer;
             surfacePlacementController = surfaceController;
+            cart = shoppingCart;
             ApplyPlaneVisibilityAll();
         }
 
@@ -124,6 +130,7 @@ namespace MenuViewer.Overlay
                 foodAnchorPresenter.ClearPlacement();
             }
 
+            cart?.Clear();
             tapController?.Clear();
             panelExpanded = false;
             allergenPicker?.ShowFirstLaunch();
@@ -234,7 +241,107 @@ namespace MenuViewer.Overlay
             DrawSelectionCard();
             DrawTapPrompt();
             DrawPendingPlacementHint();
+            DrawCartBar();
             DrawClearPlacementButton();
+        }
+
+        // Logical-space height reserved at the bottom of the screen by the cart chip bar,
+        // so the pending hint and tap prompt stack above it instead of overlapping.
+        private float CartBarReservedHeight =>
+            cart != null && cart.Count > 0 ? CartChipHeight + CartChipGap : 0f;
+
+        private void DrawCartBar()
+        {
+            if (cart == null || cart.Count == 0 || catalog == null)
+            {
+                return;
+            }
+
+            var scale = UiScale;
+            var prevMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            var safe = Screen.safeArea;
+            var logicalW = Screen.width / scale;
+            var bottomInsetGui = safe.yMin / scale;
+            var y = (Screen.height / scale) - bottomInsetGui - CartChipHeight - ScreenMargin;
+
+            var count = cart.Count;
+            var maxChipWidth = Mathf.Min(220f, (logicalW - ScreenMargin * 2f - CartChipGap * (count - 1)) / count);
+            var totalWidth = 0f;
+            for (var i = 0; i < count; i++)
+            {
+                totalWidth += ResolveChipWidth(cart.ItemIds[i], maxChipWidth) + (i > 0 ? CartChipGap : 0f);
+            }
+
+            var x = Mathf.Max(ScreenMargin, (logicalW - totalWidth) * 0.5f);
+            string removeItemId = null;
+            string placeItemId = null;
+
+            for (var i = 0; i < count; i++)
+            {
+                var itemId = cart.ItemIds[i];
+                var chipWidth = ResolveChipWidth(itemId, maxChipWidth);
+                var chipRect = new Rect(x, y, chipWidth, CartChipHeight);
+                x += chipWidth + CartChipGap;
+
+                var isPending = foodAnchorPresenter != null && foodAnchorPresenter.PendingItemId == itemId;
+                var isPlaced = foodAnchorPresenter != null && foodAnchorPresenter.IsItemPlaced(itemId);
+
+                DrawFadedBox(chipRect, string.Empty, 0.94f, new Color(0.1f, 0.1f, 0.14f, 0.95f), badgeStyle);
+                if (isPending)
+                {
+                    DrawOutline(chipRect, new Color(0.2f, 0.62f, 1f, 1f), 3f);
+                }
+                else if (isPlaced)
+                {
+                    DrawOutline(chipRect, new Color(0.2f, 0.85f, 0.4f, 1f), 3f);
+                }
+
+                var nameRect = new Rect(chipRect.x, chipRect.y, chipRect.width - CartRemoveWidth, chipRect.height);
+                var label = catalog.TryGetItem(itemId, out var item) ? item.DisplayName : itemId;
+                if (GUI.Button(nameRect, Trim(label, 18), cartChipButtonStyle))
+                {
+                    placeItemId = itemId;
+                }
+
+                var removeRect = new Rect(nameRect.xMax, chipRect.y, CartRemoveWidth, chipRect.height);
+                if (GUI.Button(removeRect, "×", iconButtonStyle))
+                {
+                    removeItemId = itemId;
+                }
+
+                RegisterBlockingRect(chipRect, scale);
+            }
+
+            GUI.matrix = prevMatrix;
+
+            if (placeItemId != null && foodAnchorPresenter != null)
+            {
+                foodAnchorPresenter.SetPending(placeItemId);
+            }
+
+            if (removeItemId != null)
+            {
+                if (foodAnchorPresenter != null)
+                {
+                    if (foodAnchorPresenter.PendingItemId == removeItemId)
+                    {
+                        foodAnchorPresenter.ClearPending();
+                    }
+
+                    foodAnchorPresenter.RemovePlacement(removeItemId);
+                }
+
+                cart.Remove(removeItemId);
+            }
+        }
+
+        private float ResolveChipWidth(string itemId, float maxChipWidth)
+        {
+            var label = catalog != null && catalog.TryGetItem(itemId, out var item) ? item.DisplayName : itemId;
+            var labelWidth = cartChipButtonStyle.CalcSize(new GUIContent(Trim(label, 18))).x + 20f;
+            return Mathf.Clamp(labelWidth + CartRemoveWidth, 120f, Mathf.Max(120f, maxChipWidth));
         }
 
         private void DrawPendingPlacementHint()
@@ -260,7 +367,7 @@ namespace MenuViewer.Overlay
 
             const float hintWidth = 320f;
             const float hintHeight = 44f;
-            var hintY = (Screen.height / scale) - bottomInsetGui - hintHeight - ScreenMargin;
+            var hintY = (Screen.height / scale) - bottomInsetGui - hintHeight - ScreenMargin - CartBarReservedHeight;
             var rect = new Rect((logicalW - hintWidth) * 0.5f, hintY, hintWidth, hintHeight);
 
             // Plane detection only starts once the user presses "Scan table" — pressing it while
@@ -374,8 +481,11 @@ namespace MenuViewer.Overlay
             const float buttonHeight = 38f;
             var rect = new Rect(leftX, topY, buttonWidth, buttonHeight);
 
+            var label = foodAnchorPresenter.PlacementCount > 1
+                ? $"Clear all ({foodAnchorPresenter.PlacementCount})"
+                : "Clear placement";
             DrawFadedBox(rect, string.Empty, 0.92f, new Color(0.6f, 0.12f, 0.12f, 0.95f), badgeStyle);
-            if (GUI.Button(rect, "Clear placement", panelButtonStyle))
+            if (GUI.Button(rect, label, panelButtonStyle))
             {
                 foodAnchorPresenter.ClearPlacement();
             }
@@ -613,11 +723,25 @@ namespace MenuViewer.Overlay
 
             var selection = currentSelection.Value;
             var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
-            var sourceRect = NormalizedToScreenRect(selection.match.normalizedRect, status);
-            DrawOutline(sourceRect, new Color(1f, 0.9f, 0.1f, 1f), 2.5f);
+            var sourceRectScreen = NormalizedToScreenRect(selection.match.normalizedRect, status);
+            DrawOutline(sourceRectScreen, new Color(1f, 0.9f, 0.1f, 1f), 2.5f);
 
-            var cardRect = ResolveCardRect(selection.match, Array.Empty<Rect>());
-            DrawConnector(selection.match, cardRect);
+            // The card (unlike the OCR outline, which must hug actual screen pixels) is
+            // drawn in UiScale logical space so its text stays readable on high-DPI phones.
+            var scale = UiScale;
+            var prevMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            var logicalW = Screen.width / scale;
+            var logicalH = Screen.height / scale;
+            var sourceRect = new Rect(
+                sourceRectScreen.x / scale,
+                sourceRectScreen.y / scale,
+                sourceRectScreen.width / scale,
+                sourceRectScreen.height / scale);
+
+            var cardRect = ResolveCardRect(sourceRect, logicalW, logicalH);
+            DrawConnector(sourceRect, cardRect, selection.match.visibleAlpha);
 
             if (selection.hasItem)
             {
@@ -627,22 +751,47 @@ namespace MenuViewer.Overlay
 
                 if (selection.isLowConfidence)
                 {
-                    var pillRect = new Rect(cardRect.xMax - 116f, cardRect.y + 12f, 80f, 22f);
+                    var pillRect = new Rect(cardRect.xMax - 146f, cardRect.y + 12f, 90f, 26f);
                     DrawFadedBox(pillRect, "BEST GUESS", 0.85f, new Color(0.7f, 0.4f, 0.05f, 0.95f), chipStyle);
                 }
+
+                DrawAddToCartButton(cardRect, selection.match.itemId, scale);
             }
             else
             {
                 DrawNoInfoCard(cardRect, selection.match.sourceText);
             }
 
-            var closeRect = new Rect(cardRect.xMax - 30f, cardRect.y + 6f, 24f, 24f);
-            if (GUI.Button(closeRect, "×", chipStyle) && tapController != null)
+            var closeRect = new Rect(cardRect.xMax - 46f, cardRect.y + 6f, 40f, 40f);
+            if (GUI.Button(closeRect, "×", iconButtonStyle) && tapController != null)
             {
                 tapController.Clear();
             }
 
-            RegisterBlockingRect(cardRect);
+            RegisterBlockingRect(cardRect, scale);
+            GUI.matrix = prevMatrix;
+        }
+
+        private void DrawAddToCartButton(Rect cardRect, string itemId, float scale)
+        {
+            if (cart == null || string.IsNullOrEmpty(itemId))
+            {
+                return;
+            }
+
+            var rect = new Rect(cardRect.x + 12f, cardRect.yMax - 48f, cardRect.width - 24f, 38f);
+            var inCart = cart.Contains(itemId);
+            var label = inCart ? "✓ In cart" : cart.IsFull ? "Cart full" : "Add to cart";
+
+            var previousEnabled = GUI.enabled;
+            GUI.enabled = !inCart && !cart.IsFull;
+            if (GUI.Button(rect, label, panelButtonStyle))
+            {
+                cart.TryAdd(itemId);
+            }
+
+            GUI.enabled = previousEnabled;
+            RegisterBlockingRect(rect, scale);
         }
 
         private void DrawNoInfoCard(Rect cardRect, string sourceText)
@@ -659,67 +808,41 @@ namespace MenuViewer.Overlay
                 return;
             }
 
-            var width = Mathf.Min(CardWidthLimit, Screen.width - 24f);
-            var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - 64f, width, 44f);
+            var scale = UiScale;
+            var prevMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            var logicalW = Screen.width / scale;
+            var logicalH = Screen.height / scale;
+            var width = Mathf.Min(CardWidthLimit, logicalW - 24f);
+            var rect = new Rect((logicalW - width) * 0.5f, logicalH - 64f - CartBarReservedHeight, width, 44f);
             DrawFadedBox(rect, "Tap a menu item to see calories and info.", 0.85f, new Color(0.08f, 0.08f, 0.08f, 0.85f), badgeStyle);
+            GUI.matrix = prevMatrix;
         }
 
-        private Rect ResolveCardRect(FoodMatch match, IReadOnlyList<Rect> occupiedCards)
+        // Operates in UiScale logical space: sourceRect and the returned rect are logical.
+        private static Rect ResolveCardRect(Rect sourceRect, float logicalW, float logicalH)
         {
-            var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
-            var sourceRect = NormalizedToScreenRect(match.normalizedRect, status);
-            var width = Mathf.Min(CardWidthLimit, Screen.width - ScreenMargin * 2f);
-            var x = Mathf.Clamp(sourceRect.center.x - width * 0.5f, ScreenMargin, Screen.width - width - ScreenMargin);
+            var width = Mathf.Min(CardWidthLimit, logicalW - ScreenMargin * 2f);
+            var x = Mathf.Clamp(sourceRect.center.x - width * 0.5f, ScreenMargin, logicalW - width - ScreenMargin);
             var y = sourceRect.yMax + CardAnchorGap;
 
-            if (y + CardHeight > Screen.height - ScreenMargin)
+            if (y + CardHeight > logicalH - ScreenMargin)
             {
                 y = sourceRect.y - CardHeight - CardAnchorGap;
             }
 
-            var rect = new Rect(x, Mathf.Clamp(y, ScreenMargin, Screen.height - CardHeight - ScreenMargin), width, CardHeight);
-            for (var attempt = 0; attempt < 4 && IntersectsAny(rect, occupiedCards); attempt++)
-            {
-                var nextY = rect.yMax + CardGap;
-                if (nextY + CardHeight > Screen.height - ScreenMargin)
-                {
-                    nextY = sourceRect.y - CardHeight - CardAnchorGap - attempt * (CardHeight + CardGap);
-                }
-
-                rect.y = Mathf.Clamp(nextY, ScreenMargin, Screen.height - CardHeight - ScreenMargin);
-            }
-
-            return rect;
+            return new Rect(x, Mathf.Clamp(y, ScreenMargin, logicalH - CardHeight - ScreenMargin), width, CardHeight);
         }
 
-        private static bool IntersectsAny(Rect rect, IReadOnlyList<Rect> others)
+        private void DrawConnector(Rect sourceRect, Rect cardRect, float visibleAlpha)
         {
-            if (others == null)
-            {
-                return false;
-            }
-
-            foreach (var other in others)
-            {
-                if (rect.Overlaps(other))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private void DrawConnector(FoodMatch match, Rect cardRect)
-        {
-            var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
-            var sourceRect = NormalizedToScreenRect(match.normalizedRect, status);
             if (sourceRect.yMax > cardRect.y)
             {
                 return;
             }
 
-            var alpha = Mathf.Clamp01(match.visibleAlpha <= 0f ? 1f : match.visibleAlpha);
+            var alpha = Mathf.Clamp01(visibleAlpha <= 0f ? 1f : visibleAlpha);
             var x = Mathf.Clamp(sourceRect.center.x, cardRect.x + 12f, cardRect.xMax - 12f);
             var previousColor = GUI.color;
             GUI.color = new Color(1f, 0.9f, 0.1f, 0.7f * alpha);
@@ -768,7 +891,8 @@ namespace MenuViewer.Overlay
 
             if (ShowAllergies && item.Allergens.Length > 0)
             {
-                DrawAllergyChips(new Rect(cardRect.x + 12f, cardRect.yMax - 28f, cardRect.width - 24f, 20f), item.Allergens, alpha);
+                // Bottom strip of the card is reserved for the Add-to-cart button.
+                DrawAllergyChips(new Rect(cardRect.x + 12f, cardRect.y + 86f, cardRect.width - 24f, 24f), item.Allergens, alpha);
             }
 
             GUI.backgroundColor = previousColor;
@@ -893,7 +1017,7 @@ namespace MenuViewer.Overlay
             smallTextStyle = new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleLeft,
-                fontSize = 14,
+                fontSize = 15,
                 wordWrap = true,
                 normal = { textColor = Color.black }
             };
@@ -930,9 +1054,9 @@ namespace MenuViewer.Overlay
             chipStyle = new GUIStyle(GUI.skin.box)
             {
                 alignment = TextAnchor.MiddleCenter,
-                fontSize = 11,
+                fontSize = 13,
                 fontStyle = FontStyle.Bold,
-                padding = new RectOffset(4, 4, 1, 1),
+                padding = new RectOffset(5, 5, 2, 2),
                 normal = { textColor = Color.white }
             };
 
@@ -953,6 +1077,14 @@ namespace MenuViewer.Overlay
                 fontSize = 22,
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter
+            };
+
+            cartChipButtonStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                normal = { textColor = Color.white }
             };
 
             pixelTexture = new Texture2D(1, 1);

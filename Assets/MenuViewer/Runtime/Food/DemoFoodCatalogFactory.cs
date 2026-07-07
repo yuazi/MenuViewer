@@ -42,7 +42,8 @@ namespace MenuViewer.Food
                     new[] { "caesar salad", "chicken caesar salad", "ceasar salad", "caeser salad", "coesar salad" },
                     520,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg, AllergyTag.Fish },
-                    new DietTag[0]),
+                    new DietTag[0],
+                    modelPrefab: LoadModel("FoodModels/caesar__salad")),
                 FoodItemDefinition.Create(
                     "veggie_burger",
                     "Veggie Burger",
@@ -64,7 +65,7 @@ namespace MenuViewer.Food
                     720,
                     new[] { AllergyTag.Gluten, AllergyTag.Egg, AllergyTag.Soy },
                     new DietTag[0],
-                    modelPrefab: LoadModel("FoodModels/240908_betokon_ramen"),
+                    modelPrefab: LoadModel("FoodModels/spicy_chicken_ramen"),
                     // glTFast already applies the Y-up conversion, so a clean GLB needs no
                     // correction. The global ~90° view-axis roll is handled in
                     // ArCameraPoseDriver, not here. If the bowl still sits on its side after
@@ -76,7 +77,8 @@ namespace MenuViewer.Food
                     new[] { "salmon sushi", "sake sushi", "salmon nigiri" },
                     410,
                     new[] { AllergyTag.Fish, AllergyTag.Soy },
-                    new DietTag[0]),
+                    new DietTag[0],
+                    modelPrefab: LoadModel("FoodModels/stylized_salmon_nigiri_sushi_pbr_learning")),
                 FoodItemDefinition.Create(
                     "beef_tacos",
                     "Beef Tacos",
@@ -104,7 +106,8 @@ namespace MenuViewer.Food
                     new[] { "chocolate cake", "dark chocolate cake", "chocolate lava cake" },
                     430,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy, AllergyTag.Egg, AllergyTag.Nuts },
-                    new[] { DietTag.Vegetarian }),
+                    new[] { DietTag.Vegetarian },
+                    modelPrefab: LoadModel("FoodModels/chocolate_cake")),
                 FoodItemDefinition.Create(
                     "tomato_soup",
                     "Tomato Soup",

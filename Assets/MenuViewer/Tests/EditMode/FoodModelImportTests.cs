@@ -42,6 +42,24 @@ namespace MenuViewer.Tests.EditMode
             Object.DestroyImmediate(view);
         }
 
+        // These dishes ship with imported GLB models under Resources/FoodModels. If one of
+        // these fails, the .glb was moved/renamed out of the Resources path the catalog
+        // references and the dish silently falls back to the procedural primitive model.
+        [TestCase("caesar_salad")]
+        [TestCase("chicken_ramen")]
+        [TestCase("salmon_sushi")]
+        [TestCase("chocolate_cake")]
+        public void DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(string itemId)
+        {
+            var catalog = DemoFoodCatalogFactory.CreateCatalog();
+
+            Assert.IsTrue(catalog.TryGetItem(itemId, out var item));
+            Assert.IsNotNull(item.ModelPrefab,
+                $"{itemId} should reference an imported GLB model from Resources/FoodModels.");
+
+            Object.DestroyImmediate(catalog);
+        }
+
         [Test]
         public void SensorToScreenRotation_Portrait_RollsContentNinetyDegrees()
         {
