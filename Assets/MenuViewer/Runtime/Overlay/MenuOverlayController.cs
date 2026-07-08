@@ -18,8 +18,8 @@ namespace MenuViewer.Overlay
         private const float CartChipHeight = 48f;
         private const float CartChipGap = 8f;
         private const float CartRemoveWidth = 44f;
-
         private const float LowConfidenceThreshold = 0.55f;
+        private const float OutlineTextGap = 5f;
 
         [SerializeField] private MenuDetectionPipeline pipeline;
         [SerializeField] private FoodCatalog catalog;
@@ -691,14 +691,14 @@ namespace MenuViewer.Overlay
                 {
                     var dangerous = item.Allergens.Length > 0 && myAllergens != null && myAllergens.HasAnyOf(item.Allergens);
                     var thickness = (dangerous ? 4f : 3f) * ui;
-                    DrawOutline(Expand(screenRect, thickness), dangerous ? redColor : greenColor, thickness);
+                    DrawOutline(Expand(screenRect, thickness + OutlineTextGap * ui), dangerous ? redColor : greenColor, thickness);
                     continue;
                 }
 
                 if (FoodMatcher.TryMatchOne(line, activeCatalog, LowConfidenceThreshold, out _))
                 {
                     var thickness = 2.2f * ui;
-                    DrawOutline(Expand(screenRect, thickness), orangeColor, thickness);
+                    DrawOutline(Expand(screenRect, thickness + OutlineTextGap * ui), orangeColor, thickness);
                 }
             }
         }
@@ -731,7 +731,7 @@ namespace MenuViewer.Overlay
             var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
             var sourceRectScreen = NormalizedToScreenRect(selection.match.normalizedRect, status);
             var selectionThickness = 3.5f * UiScale;
-            DrawOutline(Expand(sourceRectScreen, selectionThickness), new Color(1f, 0.9f, 0.1f, 1f), selectionThickness);
+            DrawOutline(Expand(sourceRectScreen, selectionThickness + OutlineTextGap * UiScale), new Color(1f, 0.9f, 0.1f, 1f), selectionThickness);
 
             // The card (unlike the OCR outline, which must hug actual screen pixels) is
             // drawn in UiScale logical space so its text stays readable on high-DPI phones.
