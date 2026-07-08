@@ -1,424 +1,475 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="63" result="Passed" total="63" passed="63" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.0918609">
-  <test-suite type="TestSuite" id="1000" name="MenuViewer" fullname="MenuViewer" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.091861" total="63" passed="63" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="71" result="Passed" total="71" passed="71" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.1175681">
+  <test-suite type="TestSuite" id="1000" name="MenuViewer" fullname="MenuViewer" runstate="Runnable" testcasecount="71" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.117568" total="71" passed="71" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="EditMode" />
     </properties>
-    <test-suite type="Assembly" id="1074" name="MenuViewer.EditMode.Tests.dll" fullname="/Users/yusufabdulaziz/Desktop/project/MenuViewer/Library/ScriptAssemblies/MenuViewer.EditMode.Tests.dll" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.087715" total="63" passed="63" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1083" name="MenuViewer.EditMode.Tests.dll" fullname="/Users/yusufabdulaziz/Desktop/project/MenuViewer/Library/ScriptAssemblies/MenuViewer.EditMode.Tests.dll" runstate="Runnable" testcasecount="71" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.113118" total="71" passed="71" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="24142" />
+        <property name="_PID" value="29851" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="EditMode" />
         <property name="EditorOnly" value="True" />
       </properties>
-      <test-suite type="TestSuite" id="1075" name="MenuViewer" fullname="MenuViewer" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.087121" total="63" passed="63" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1084" name="MenuViewer" fullname="MenuViewer" runstate="Runnable" testcasecount="71" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.112335" total="71" passed="71" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1076" name="Tests" fullname="MenuViewer.Tests" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.086579" total="63" passed="63" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1085" name="Tests" fullname="MenuViewer.Tests" runstate="Runnable" testcasecount="71" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.111786" total="71" passed="71" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestSuite" id="1077" name="EditMode" fullname="MenuViewer.Tests.EditMode" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.085949" total="63" passed="63" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestSuite" id="1086" name="EditMode" fullname="MenuViewer.Tests.EditMode" runstate="Runnable" testcasecount="71" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.111074" total="71" passed="71" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-suite type="TestFixture" id="1001" name="ArPlanePlacementTests" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.027536" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1001" name="ArPlanePlacementTests" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.034039" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1012" name="GetPlacementCandidateSortKey_PriorityThenStickyThenTableThenDistance" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.GetPlacementCandidateSortKey_PriorityThenStickyThenTableThenDistance" methodname="GetPlacementCandidateSortKey_PriorityThenStickyThenTableThenDistance" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1027916216" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.006535" asserts="0">
+              <test-case id="1012" name="GetPlacementCandidateSortKey_PriorityThenStickyThenTableThenDistance" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.GetPlacementCandidateSortKey_PriorityThenStickyThenTableThenDistance" methodname="GetPlacementCandidateSortKey_PriorityThenStickyThenTableThenDistance" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1808181451" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.007822" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1013" name="HasTableClassification_OnlyTableFlaggedPlanes_Accept" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.HasTableClassification_OnlyTableFlaggedPlanes_Accept" methodname="HasTableClassification_OnlyTableFlaggedPlanes_Accept" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1740162975" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.003370" asserts="0">
+              <test-case id="1013" name="HasTableClassification_OnlyTableFlaggedPlanes_Accept" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.HasTableClassification_OnlyTableFlaggedPlanes_Accept" methodname="HasTableClassification_OnlyTableFlaggedPlanes_Accept" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1183812390" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.004312" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1006" name="IsHorizontalPlacementAlignment_OnlyHorizontalUp_Accepts" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsHorizontalPlacementAlignment_OnlyHorizontalUp_Accepts" methodname="IsHorizontalPlacementAlignment_OnlyHorizontalUp_Accepts" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1797231937" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000105" asserts="0">
+              <test-case id="1006" name="IsHorizontalPlacementAlignment_OnlyHorizontalUp_Accepts" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsHorizontalPlacementAlignment_OnlyHorizontalUp_Accepts" methodname="IsHorizontalPlacementAlignment_OnlyHorizontalUp_Accepts" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="862443223" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000170" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1008" name="IsSupportedMeshSurface_UpwardNormalWithinDistance_AcceptsOnlyStableSurfaces" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsSupportedMeshSurface_UpwardNormalWithinDistance_AcceptsOnlyStableSurfaces" methodname="IsSupportedMeshSurface_UpwardNormalWithinDistance_AcceptsOnlyStableSurfaces" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="990005712" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000250" asserts="0">
+              <test-case id="1008" name="IsSupportedMeshSurface_UpwardNormalWithinDistance_AcceptsOnlyStableSurfaces" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsSupportedMeshSurface_UpwardNormalWithinDistance_AcceptsOnlyStableSurfaces" methodname="IsSupportedMeshSurface_UpwardNormalWithinDistance_AcceptsOnlyStableSurfaces" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="717694229" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000306" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1003" name="IsSupportedPlacementHitType_EstimatedFeaturePointOrDepth_Rejects" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsSupportedPlacementHitType_EstimatedFeaturePointOrDepth_Rejects" methodname="IsSupportedPlacementHitType_EstimatedFeaturePointOrDepth_Rejects" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1888308662" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000073" asserts="0">
+              <test-case id="1003" name="IsSupportedPlacementHitType_EstimatedFeaturePointOrDepth_Rejects" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsSupportedPlacementHitType_EstimatedFeaturePointOrDepth_Rejects" methodname="IsSupportedPlacementHitType_EstimatedFeaturePointOrDepth_Rejects" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1421224891" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000082" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1002" name="IsSupportedPlacementHitType_PolygonBoundsOrInfinity_Accepts" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsSupportedPlacementHitType_PolygonBoundsOrInfinity_Accepts" methodname="IsSupportedPlacementHitType_PolygonBoundsOrInfinity_Accepts" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1347096824" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000064" asserts="0">
+              <test-case id="1002" name="IsSupportedPlacementHitType_PolygonBoundsOrInfinity_Accepts" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsSupportedPlacementHitType_PolygonBoundsOrInfinity_Accepts" methodname="IsSupportedPlacementHitType_PolygonBoundsOrInfinity_Accepts" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1052492385" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000068" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1007" name="IsUsablePlacementPlane_RequiresHorizontalUpTrackingPlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsUsablePlacementPlane_RequiresHorizontalUpTrackingPlane" methodname="IsUsablePlacementPlane_RequiresHorizontalUpTrackingPlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="166718197" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000608" asserts="0">
+              <test-case id="1007" name="IsUsablePlacementPlane_RequiresHorizontalUpTrackingPlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.IsUsablePlacementPlane_RequiresHorizontalUpTrackingPlane" methodname="IsUsablePlacementPlane_RequiresHorizontalUpTrackingPlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="521320883" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000669" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1005" name="PlacementPlaneHelpers_GuardSmallPlanesAndInfinityOvershoot" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.PlacementPlaneHelpers_GuardSmallPlanesAndInfinityOvershoot" methodname="PlacementPlaneHelpers_GuardSmallPlanesAndInfinityOvershoot" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1316551482" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000174" asserts="0">
+              <test-case id="1005" name="PlacementPlaneHelpers_GuardSmallPlanesAndInfinityOvershoot" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.PlacementPlaneHelpers_GuardSmallPlanesAndInfinityOvershoot" methodname="PlacementPlaneHelpers_GuardSmallPlanesAndInfinityOvershoot" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="52019467" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000183" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1021" name="ResolveDetectionStatus_UsesPlacementThenPlaneAvailability" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ResolveDetectionStatus_UsesPlacementThenPlaneAvailability" methodname="ResolveDetectionStatus_UsesPlacementThenPlaneAvailability" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1331464583" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.002020" asserts="0">
+              <test-case id="1021" name="ResolveDetectionStatus_UsesPlacementThenPlaneAvailability" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ResolveDetectionStatus_UsesPlacementThenPlaneAvailability" methodname="ResolveDetectionStatus_UsesPlacementThenPlaneAvailability" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="146415761" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.002045" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1016" name="ResolveNextState_EstimatedCandidateNeedsExtendedStabilityToReady" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ResolveNextState_EstimatedCandidateNeedsExtendedStabilityToReady" methodname="ResolveNextState_EstimatedCandidateNeedsExtendedStabilityToReady" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="50658463" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000746" asserts="0">
+              <test-case id="1016" name="ResolveNextState_EstimatedCandidateNeedsExtendedStabilityToReady" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ResolveNextState_EstimatedCandidateNeedsExtendedStabilityToReady" methodname="ResolveNextState_EstimatedCandidateNeedsExtendedStabilityToReady" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="471083651" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001508" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1018" name="ResolveNextState_SmoothsSmallMotionAndResetsLargeJump" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ResolveNextState_SmoothsSmallMotionAndResetsLargeJump" methodname="ResolveNextState_SmoothsSmallMotionAndResetsLargeJump" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1426628721" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001056" asserts="0">
+              <test-case id="1018" name="ResolveNextState_SmoothsSmallMotionAndResetsLargeJump" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ResolveNextState_SmoothsSmallMotionAndResetsLargeJump" methodname="ResolveNextState_SmoothsSmallMotionAndResetsLargeJump" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="400028273" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001535" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1017" name="ResolveNextState_StableFinalCandidateBecomesReady" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ResolveNextState_StableFinalCandidateBecomesReady" methodname="ResolveNextState_StableFinalCandidateBecomesReady" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1951028467" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000134" asserts="0">
+              <test-case id="1017" name="ResolveNextState_StableFinalCandidateBecomesReady" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ResolveNextState_StableFinalCandidateBecomesReady" methodname="ResolveNextState_StableFinalCandidateBecomesReady" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1041909103" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000195" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1009" name="ShouldRequestOptionalArCapability_SupportedOrUnknown_AllowsRuntimeRequest" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ShouldRequestOptionalArCapability_SupportedOrUnknown_AllowsRuntimeRequest" methodname="ShouldRequestOptionalArCapability_SupportedOrUnknown_AllowsRuntimeRequest" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="998846059" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000073" asserts="0">
+              <test-case id="1009" name="ShouldRequestOptionalArCapability_SupportedOrUnknown_AllowsRuntimeRequest" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ShouldRequestOptionalArCapability_SupportedOrUnknown_AllowsRuntimeRequest" methodname="ShouldRequestOptionalArCapability_SupportedOrUnknown_AllowsRuntimeRequest" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1396116771" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000099" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1020" name="ShouldShowPlaneForState_HiddenOrNonHorizontal_HidesPlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ShouldShowPlaneForState_HiddenOrNonHorizontal_HidesPlane" methodname="ShouldShowPlaneForState_HiddenOrNonHorizontal_HidesPlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1963022896" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000057" asserts="0">
+              <test-case id="1020" name="ShouldShowPlaneForState_HiddenOrNonHorizontal_HidesPlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ShouldShowPlaneForState_HiddenOrNonHorizontal_HidesPlane" methodname="ShouldShowPlaneForState_HiddenOrNonHorizontal_HidesPlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="370983271" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000065" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1019" name="ShouldShowPlaneForState_PlacementPendingAndHorizontalTracking_ShowsPlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ShouldShowPlaneForState_PlacementPendingAndHorizontalTracking_ShowsPlane" methodname="ShouldShowPlaneForState_PlacementPendingAndHorizontalTracking_ShowsPlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1546809505" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000053" asserts="0">
+              <test-case id="1019" name="ShouldShowPlaneForState_PlacementPendingAndHorizontalTracking_ShowsPlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.ShouldShowPlaneForState_PlacementPendingAndHorizontalTracking_ShowsPlane" methodname="ShouldShowPlaneForState_PlacementPendingAndHorizontalTracking_ShowsPlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="899147743" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000066" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1004" name="TryResolvePlacementPose_StrongerPlaneHitBeatsCloserInfinityHit" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TryResolvePlacementPose_StrongerPlaneHitBeatsCloserInfinityHit" methodname="TryResolvePlacementPose_StrongerPlaneHitBeatsCloserInfinityHit" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="951751101" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001637" asserts="0">
+              <test-case id="1004" name="TryResolvePlacementPose_StrongerPlaneHitBeatsCloserInfinityHit" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TryResolvePlacementPose_StrongerPlaneHitBeatsCloserInfinityHit" methodname="TryResolvePlacementPose_StrongerPlaneHitBeatsCloserInfinityHit" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="314567850" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001588" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1010" name="TrySelectBestCandidate_ConfirmedPlaneBeatsCloserEstimatedPreview" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TrySelectBestCandidate_ConfirmedPlaneBeatsCloserEstimatedPreview" methodname="TrySelectBestCandidate_ConfirmedPlaneBeatsCloserEstimatedPreview" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="210932847" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000624" asserts="0">
+              <test-case id="1010" name="TrySelectBestCandidate_ConfirmedPlaneBeatsCloserEstimatedPreview" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TrySelectBestCandidate_ConfirmedPlaneBeatsCloserEstimatedPreview" methodname="TrySelectBestCandidate_ConfirmedPlaneBeatsCloserEstimatedPreview" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1425680915" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000689" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1011" name="TrySelectBestCandidate_KnownNonHorizontalPlane_DoesNotPreview" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TrySelectBestCandidate_KnownNonHorizontalPlane_DoesNotPreview" methodname="TrySelectBestCandidate_KnownNonHorizontalPlane_DoesNotPreview" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="2121527401" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000289" asserts="0">
+              <test-case id="1011" name="TrySelectBestCandidate_KnownNonHorizontalPlane_DoesNotPreview" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TrySelectBestCandidate_KnownNonHorizontalPlane_DoesNotPreview" methodname="TrySelectBestCandidate_KnownNonHorizontalPlane_DoesNotPreview" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="925047553" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000353" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1015" name="TrySelectBestCandidate_PreferredPlaneBeatsCloserTablePlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TrySelectBestCandidate_PreferredPlaneBeatsCloserTablePlane" methodname="TrySelectBestCandidate_PreferredPlaneBeatsCloserTablePlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="2063185620" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000614" asserts="0">
+              <test-case id="1015" name="TrySelectBestCandidate_PreferredPlaneBeatsCloserTablePlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TrySelectBestCandidate_PreferredPlaneBeatsCloserTablePlane" methodname="TrySelectBestCandidate_PreferredPlaneBeatsCloserTablePlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1761691205" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000706" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1014" name="TrySelectBestCandidate_TableClassifiedPlaneBeatsCloserUnclassifiedPlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TrySelectBestCandidate_TableClassifiedPlaneBeatsCloserUnclassifiedPlane" methodname="TrySelectBestCandidate_TableClassifiedPlaneBeatsCloserUnclassifiedPlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1932667990" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000384" asserts="0">
+              <test-case id="1014" name="TrySelectBestCandidate_TableClassifiedPlaneBeatsCloserUnclassifiedPlane" fullname="MenuViewer.Tests.EditMode.ArPlanePlacementTests.TrySelectBestCandidate_TableClassifiedPlaneBeatsCloserUnclassifiedPlane" methodname="TrySelectBestCandidate_TableClassifiedPlaneBeatsCloserUnclassifiedPlane" classname="MenuViewer.Tests.EditMode.ArPlanePlacementTests" runstate="Runnable" seed="1860748051" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000362" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1026" name="FoodMatcherTests" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.026639" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1026" name="FoodMatcherTests" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.031306" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1029" name="Match_DeduplicatesSameDishAcrossLines" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_DeduplicatesSameDishAcrossLines" methodname="Match_DeduplicatesSameDishAcrossLines" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="514903129" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.017050" asserts="0">
+              <test-case id="1029" name="Match_DeduplicatesSameDishAcrossLines" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_DeduplicatesSameDishAcrossLines" methodname="Match_DeduplicatesSameDishAcrossLines" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="1022677967" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.019613" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1030" name="Match_FindsDishInsideLongDescriptionLine" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsDishInsideLongDescriptionLine" methodname="Match_FindsDishInsideLongDescriptionLine" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="645253449" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001470" asserts="0">
+              <test-case id="1030" name="Match_FindsDishInsideLongDescriptionLine" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsDishInsideLongDescriptionLine" methodname="Match_FindsDishInsideLongDescriptionLine" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="248233254" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001622" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1027" name="Match_FindsExactAliasWithPrice" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsExactAliasWithPrice" methodname="Match_FindsExactAliasWithPrice" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="956650969" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000681" asserts="0">
+              <test-case id="1027" name="Match_FindsExactAliasWithPrice" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsExactAliasWithPrice" methodname="Match_FindsExactAliasWithPrice" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="844089443" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000746" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1028" name="Match_FindsFuzzyTypoAboveThreshold" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsFuzzyTypoAboveThreshold" methodname="Match_FindsFuzzyTypoAboveThreshold" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="1846312607" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000612" asserts="0">
+              <test-case id="1028" name="Match_FindsFuzzyTypoAboveThreshold" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsFuzzyTypoAboveThreshold" methodname="Match_FindsFuzzyTypoAboveThreshold" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="185740010" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000694" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1032" name="Match_FindsPhoneOcrVariantFoodNames" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsPhoneOcrVariantFoodNames" methodname="Match_FindsPhoneOcrVariantFoodNames" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="1230063786" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001790" asserts="0">
+              <test-case id="1032" name="Match_FindsPhoneOcrVariantFoodNames" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsPhoneOcrVariantFoodNames" methodname="Match_FindsPhoneOcrVariantFoodNames" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="282435238" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001985" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1031" name="Match_FindsTypoInsideLongDescriptionLine" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsTypoInsideLongDescriptionLine" methodname="Match_FindsTypoInsideLongDescriptionLine" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="1410340937" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001320" asserts="0">
+              <test-case id="1031" name="Match_FindsTypoInsideLongDescriptionLine" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_FindsTypoInsideLongDescriptionLine" methodname="Match_FindsTypoInsideLongDescriptionLine" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="2141943933" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001465" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1033" name="Match_ReturnsNoMatchForUnknownDish" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_ReturnsNoMatchForUnknownDish" methodname="Match_ReturnsNoMatchForUnknownDish" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="880693168" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000620" asserts="0">
+              <test-case id="1033" name="Match_ReturnsNoMatchForUnknownDish" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.Match_ReturnsNoMatchForUnknownDish" methodname="Match_ReturnsNoMatchForUnknownDish" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="2131812385" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000733" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1034" name="TryMatchOne_FindsBelowDefaultThresholdWhenLowered" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.TryMatchOne_FindsBelowDefaultThresholdWhenLowered" methodname="TryMatchOne_FindsBelowDefaultThresholdWhenLowered" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="1397332501" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001059" asserts="0">
+              <test-case id="1034" name="TryMatchOne_FindsBelowDefaultThresholdWhenLowered" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.TryMatchOne_FindsBelowDefaultThresholdWhenLowered" methodname="TryMatchOne_FindsBelowDefaultThresholdWhenLowered" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="1163303146" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001148" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1035" name="TryMatchOne_ReturnsFalseForGarbageWithNoCandidate" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.TryMatchOne_ReturnsFalseForGarbageWithNoCandidate" methodname="TryMatchOne_ReturnsFalseForGarbageWithNoCandidate" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="1395866039" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000451" asserts="0">
+              <test-case id="1035" name="TryMatchOne_ReturnsFalseForGarbageWithNoCandidate" fullname="MenuViewer.Tests.EditMode.FoodMatcherTests.TryMatchOne_ReturnsFalseForGarbageWithNoCandidate" methodname="TryMatchOne_ReturnsFalseForGarbageWithNoCandidate" classname="MenuViewer.Tests.EditMode.FoodMatcherTests" runstate="Runnable" seed="531709839" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000498" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1022" name="FoodMatchStabilizerTests" fullname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" classname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.003280" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1022" name="FoodMatchStabilizerTests" fullname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" classname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.003827" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1024" name="Update_ExpiresStaleMatches" fullname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests.Update_ExpiresStaleMatches" methodname="Update_ExpiresStaleMatches" classname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" runstate="Runnable" seed="1040633448" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001252" asserts="0">
+              <test-case id="1024" name="Update_ExpiresStaleMatches" fullname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests.Update_ExpiresStaleMatches" methodname="Update_ExpiresStaleMatches" classname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" runstate="Runnable" seed="39043053" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001451" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1025" name="Update_FadesStableMatchesBeforeExpiry" fullname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests.Update_FadesStableMatchesBeforeExpiry" methodname="Update_FadesStableMatchesBeforeExpiry" classname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" runstate="Runnable" seed="1292868122" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000164" asserts="0">
+              <test-case id="1025" name="Update_FadesStableMatchesBeforeExpiry" fullname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests.Update_FadesStableMatchesBeforeExpiry" methodname="Update_FadesStableMatchesBeforeExpiry" classname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" runstate="Runnable" seed="621315131" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000188" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1023" name="Update_RequiresTwoHitsInsideWindow" fullname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests.Update_RequiresTwoHitsInsideWindow" methodname="Update_RequiresTwoHitsInsideWindow" classname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" runstate="Runnable" seed="510805325" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000123" asserts="0">
+              <test-case id="1023" name="Update_RequiresTwoHitsInsideWindow" fullname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests.Update_RequiresTwoHitsInsideWindow" methodname="Update_RequiresTwoHitsInsideWindow" classname="MenuViewer.Tests.EditMode.FoodMatchStabilizerTests" runstate="Runnable" seed="1170996161" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000138" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1036" name="FoodModelImportTests" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.009312" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1036" name="FoodModelImportTests" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.012235" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-suite type="ParameterizedMethod" id="1043" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001295" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <test-suite type="ParameterizedMethod" id="1043" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001830" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
                 <properties />
-                <test-case id="1039" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;caesar_salad&quot;)" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;caesar_salad&quot;)" methodname="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1975007779" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000526" asserts="0">
+                <test-case id="1039" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;caesar_salad&quot;)" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;caesar_salad&quot;)" methodname="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1925049991" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000737" asserts="0">
                   <properties>
                     <property name="retryIteration" value="0" />
                     <property name="repeatIteration" value="0" />
                   </properties>
                 </test-case>
-                <test-case id="1040" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;chicken_ramen&quot;)" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;chicken_ramen&quot;)" methodname="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1331421248" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000074" asserts="0">
+                <test-case id="1040" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;chicken_ramen&quot;)" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;chicken_ramen&quot;)" methodname="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1946788150" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000114" asserts="0">
                   <properties>
                     <property name="retryIteration" value="0" />
                     <property name="repeatIteration" value="0" />
                   </properties>
                 </test-case>
-                <test-case id="1041" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;salmon_sushi&quot;)" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;salmon_sushi&quot;)" methodname="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="211974132" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000069" asserts="0">
+                <test-case id="1041" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;salmon_sushi&quot;)" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;salmon_sushi&quot;)" methodname="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1844770395" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000076" asserts="0">
                   <properties>
                     <property name="retryIteration" value="0" />
                     <property name="repeatIteration" value="0" />
                   </properties>
                 </test-case>
-                <test-case id="1042" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;chocolate_cake&quot;)" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;chocolate_cake&quot;)" methodname="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="431147479" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000071" asserts="0">
+                <test-case id="1042" name="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;chocolate_cake&quot;)" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.DemoCatalog_DishWithImportedModel_ResolvesItsPrefab(&quot;chocolate_cake&quot;)" methodname="DemoCatalog_DishWithImportedModel_ResolvesItsPrefab" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="223052543" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000073" asserts="0">
                   <properties>
                     <property name="retryIteration" value="0" />
                     <property name="repeatIteration" value="0" />
                   </properties>
                 </test-case>
               </test-suite>
-              <test-case id="1038" name="ImportedModel_HugePrefab_IsScaledDownToPlateFootprint" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.ImportedModel_HugePrefab_IsScaledDownToPlateFootprint" methodname="ImportedModel_HugePrefab_IsScaledDownToPlateFootprint" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1191704958" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.006533" asserts="0">
+              <test-case id="1038" name="ImportedModel_HugePrefab_IsScaledDownToPlateFootprint" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.ImportedModel_HugePrefab_IsScaledDownToPlateFootprint" methodname="ImportedModel_HugePrefab_IsScaledDownToPlateFootprint" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1026586790" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.008199" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1037" name="ImportedModel_TinyPrefab_IsScaledUpToPlateFootprint" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.ImportedModel_TinyPrefab_IsScaledUpToPlateFootprint" methodname="ImportedModel_TinyPrefab_IsScaledUpToPlateFootprint" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1157803299" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000205" asserts="0">
+              <test-case id="1037" name="ImportedModel_TinyPrefab_IsScaledUpToPlateFootprint" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.ImportedModel_TinyPrefab_IsScaledUpToPlateFootprint" methodname="ImportedModel_TinyPrefab_IsScaledUpToPlateFootprint" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="185383" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000469" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1045" name="SensorToScreenRotation_LandscapeRight_IsIdentity" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.SensorToScreenRotation_LandscapeRight_IsIdentity" methodname="SensorToScreenRotation_LandscapeRight_IsIdentity" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1054988247" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000221" asserts="0">
+              <test-case id="1045" name="SensorToScreenRotation_LandscapeRight_IsIdentity" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.SensorToScreenRotation_LandscapeRight_IsIdentity" methodname="SensorToScreenRotation_LandscapeRight_IsIdentity" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="2061807364" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000316" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1044" name="SensorToScreenRotation_Portrait_RollsContentNinetyDegrees" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.SensorToScreenRotation_Portrait_RollsContentNinetyDegrees" methodname="SensorToScreenRotation_Portrait_RollsContentNinetyDegrees" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="33029087" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000122" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-            </test-suite>
-            <test-suite type="TestFixture" id="1046" name="FoodTextNormalizerTests" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.002121" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
-              <properties />
-              <test-case id="1050" name="IsLikelyDescription_FiltersLongMenuDescriptions" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests.IsLikelyDescription_FiltersLongMenuDescriptions" methodname="IsLikelyDescription_FiltersLongMenuDescriptions" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" seed="1419785567" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000154" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1048" name="Normalize_HandlesEmptyText" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests.Normalize_HandlesEmptyText" methodname="Normalize_HandlesEmptyText" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" seed="1653534673" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000064" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1049" name="Normalize_HandlesMixedSeparators" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests.Normalize_HandlesMixedSeparators" methodname="Normalize_HandlesMixedSeparators" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" seed="1205543601" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000120" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1047" name="Normalize_RemovesPricesPunctuationAndAccents" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests.Normalize_RemovesPricesPunctuationAndAccents" methodname="Normalize_RemovesPricesPunctuationAndAccents" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" seed="2016200372" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000932" asserts="0">
+              <test-case id="1044" name="SensorToScreenRotation_Portrait_RollsContentNinetyDegrees" fullname="MenuViewer.Tests.EditMode.FoodModelImportTests.SensorToScreenRotation_Portrait_RollsContentNinetyDegrees" methodname="SensorToScreenRotation_Portrait_RollsContentNinetyDegrees" classname="MenuViewer.Tests.EditMode.FoodModelImportTests" runstate="Runnable" seed="1982454773" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000148" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1051" name="MenuTapSelectionTests" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.007642" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1046" name="FoodTextNormalizerTests" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.002573" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1059" name="HandleFrameUpdate_ClearsSelectionAfterIdleTimeout" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleFrameUpdate_ClearsSelectionAfterIdleTimeout" methodname="HandleFrameUpdate_ClearsSelectionAfterIdleTimeout" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="391840846" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001826" asserts="0">
+              <test-case id="1050" name="IsLikelyDescription_FiltersLongMenuDescriptions" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests.IsLikelyDescription_FiltersLongMenuDescriptions" methodname="IsLikelyDescription_FiltersLongMenuDescriptions" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" seed="1255449432" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000172" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1058" name="HandleFrameUpdate_ReanchorsToShiftedLineWithSameText" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleFrameUpdate_ReanchorsToShiftedLineWithSameText" methodname="HandleFrameUpdate_ReanchorsToShiftedLineWithSameText" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="554492756" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000829" asserts="0">
+              <test-case id="1048" name="Normalize_HandlesEmptyText" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests.Normalize_HandlesEmptyText" methodname="Normalize_HandlesEmptyText" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" seed="1729350471" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000068" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1054" name="HandleTap_FallsBackToLowConfidenceFuzzyMatch" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_FallsBackToLowConfidenceFuzzyMatch" methodname="HandleTap_FallsBackToLowConfidenceFuzzyMatch" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="354408564" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000959" asserts="0">
+              <test-case id="1049" name="Normalize_HandlesMixedSeparators" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests.Normalize_HandlesMixedSeparators" methodname="Normalize_HandlesMixedSeparators" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" seed="306065175" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000130" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1057" name="HandleTap_NoMatchAnywhere_ProducesNoInfoSelection" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_NoMatchAnywhere_ProducesNoInfoSelection" methodname="HandleTap_NoMatchAnywhere_ProducesNoInfoSelection" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="1568530525" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000635" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1053" name="HandleTap_OutsideAnyLine_ClearsPriorSelection" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_OutsideAnyLine_ClearsPriorSelection" methodname="HandleTap_OutsideAnyLine_ClearsPriorSelection" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="1006163984" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000651" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1052" name="HandleTap_PicksSmallestAreaLineOnOverlap" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_PicksSmallestAreaLineOnOverlap" methodname="HandleTap_PicksSmallestAreaLineOnOverlap" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="589119566" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000654" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1055" name="HandleTap_UsesExistingCandidateWhenAvailable" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_UsesExistingCandidateWhenAvailable" methodname="HandleTap_UsesExistingCandidateWhenAvailable" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="1267072150" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000243" asserts="0">
-                <properties>
-                  <property name="retryIteration" value="0" />
-                  <property name="repeatIteration" value="0" />
-                </properties>
-              </test-case>
-              <test-case id="1056" name="HandleTap_UsesOcrImageAspectFillMapping" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_UsesOcrImageAspectFillMapping" methodname="HandleTap_UsesOcrImageAspectFillMapping" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="768421866" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000666" asserts="0">
+              <test-case id="1047" name="Normalize_RemovesPricesPunctuationAndAccents" fullname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests.Normalize_RemovesPricesPunctuationAndAccents" methodname="Normalize_RemovesPricesPunctuationAndAccents" classname="MenuViewer.Tests.EditMode.FoodTextNormalizerTests" runstate="Runnable" seed="222694091" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001128" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1060" name="OcrScreenRectMapperTests" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.001557" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1051" name="MenuTapSelectionTests" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.009284" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1064" name="NormalizedToScreenRect_InsetKeepsPositiveSize" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests.NormalizedToScreenRect_InsetKeepsPositiveSize" methodname="NormalizedToScreenRect_InsetKeepsPositiveSize" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" seed="1671077453" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000133" asserts="0">
+              <test-case id="1059" name="HandleFrameUpdate_ClearsSelectionAfterIdleTimeout" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleFrameUpdate_ClearsSelectionAfterIdleTimeout" methodname="HandleFrameUpdate_ClearsSelectionAfterIdleTimeout" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="1891042750" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.002669" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1061" name="NormalizedToScreenRect_SameAspect_MapsTopLeftDirectly" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests.NormalizedToScreenRect_SameAspect_MapsTopLeftDirectly" methodname="NormalizedToScreenRect_SameAspect_MapsTopLeftDirectly" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" seed="1889579721" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000429" asserts="0">
+              <test-case id="1058" name="HandleFrameUpdate_ReanchorsToShiftedLineWithSameText" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleFrameUpdate_ReanchorsToShiftedLineWithSameText" methodname="HandleFrameUpdate_ReanchorsToShiftedLineWithSameText" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="1176177518" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000976" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1063" name="NormalizedToScreenRect_TallImage_AppliesVerticalCrop" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests.NormalizedToScreenRect_TallImage_AppliesVerticalCrop" methodname="NormalizedToScreenRect_TallImage_AppliesVerticalCrop" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" seed="1458342957" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000076" asserts="0">
+              <test-case id="1054" name="HandleTap_FallsBackToLowConfidenceFuzzyMatch" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_FallsBackToLowConfidenceFuzzyMatch" methodname="HandleTap_FallsBackToLowConfidenceFuzzyMatch" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="216160777" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001062" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1062" name="NormalizedToScreenRect_WideImage_AppliesHorizontalCrop" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests.NormalizedToScreenRect_WideImage_AppliesHorizontalCrop" methodname="NormalizedToScreenRect_WideImage_AppliesHorizontalCrop" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" seed="1796600405" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000068" asserts="0">
+              <test-case id="1057" name="HandleTap_NoMatchAnywhere_ProducesNoInfoSelection" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_NoMatchAnywhere_ProducesNoInfoSelection" methodname="HandleTap_NoMatchAnywhere_ProducesNoInfoSelection" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="1374107640" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000669" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1053" name="HandleTap_OutsideAnyLine_ClearsPriorSelection" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_OutsideAnyLine_ClearsPriorSelection" methodname="HandleTap_OutsideAnyLine_ClearsPriorSelection" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="1503761472" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000682" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1052" name="HandleTap_PicksSmallestAreaLineOnOverlap" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_PicksSmallestAreaLineOnOverlap" methodname="HandleTap_PicksSmallestAreaLineOnOverlap" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="902627417" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000734" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="HandleTap_UsesExistingCandidateWhenAvailable" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_UsesExistingCandidateWhenAvailable" methodname="HandleTap_UsesExistingCandidateWhenAvailable" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="1965301402" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000277" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1056" name="HandleTap_UsesOcrImageAspectFillMapping" fullname="MenuViewer.Tests.EditMode.MenuTapSelectionTests.HandleTap_UsesOcrImageAspectFillMapping" methodname="HandleTap_UsesOcrImageAspectFillMapping" classname="MenuViewer.Tests.EditMode.MenuTapSelectionTests" runstate="Runnable" seed="212109851" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000740" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1065" name="ShoppingCartTests" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.002110" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1060" name="OcrLineRectSmootherTests" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.004609" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1071" name="Changed_FiresOnMutationsOnly" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.Changed_FiresOnMutationsOnly" methodname="Changed_FiresOnMutationsOnly" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="1821347607" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000411" asserts="0">
+              <test-case id="1065" name="DifferentText_IsNotBlended" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests.DifferentText_IsNotBlended" methodname="DifferentText_IsNotBlended" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" seed="1622661537" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001025" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1070" name="Clear_EmptiesTheCart" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.Clear_EmptiesTheCart" methodname="Clear_EmptiesTheCart" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="70201958" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000123" asserts="0">
+              <test-case id="1066" name="DuplicateTexts_EachClaimsNearestPreviousLine" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests.DuplicateTexts_EachClaimsNearestPreviousLine" methodname="DuplicateTexts_EachClaimsNearestPreviousLine" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" seed="577531963" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000304" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1069" name="Remove_RemovesOnlyThatItemAndFreesASlot" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.Remove_RemovesOnlyThatItemAndFreesASlot" methodname="Remove_RemovesOnlyThatItemAndFreesASlot" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="267621973" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000339" asserts="0">
+              <test-case id="1067" name="EmptyFrame_ResetsHistorySoNextFrameSnaps" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests.EmptyFrame_ResetsHistorySoNextFrameSnaps" methodname="EmptyFrame_ResetsHistorySoNextFrameSnaps" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" seed="1822144324" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000541" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1066" name="TryAdd_AcceptsUpToMaxItemsInOrder" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.TryAdd_AcceptsUpToMaxItemsInOrder" methodname="TryAdd_AcceptsUpToMaxItemsInOrder" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="841244007" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000144" asserts="0">
+              <test-case id="1061" name="FirstFrame_PassesRectsThroughUnchanged" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests.FirstFrame_PassesRectsThroughUnchanged" methodname="FirstFrame_PassesRectsThroughUnchanged" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" seed="42025698" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000676" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1068" name="TryAdd_RejectsDuplicateAndNullOrEmpty" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.TryAdd_RejectsDuplicateAndNullOrEmpty" methodname="TryAdd_RejectsDuplicateAndNullOrEmpty" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="1824444706" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000104" asserts="0">
+              <test-case id="1064" name="LargeJump_SnapsToNewRect" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests.LargeJump_SnapsToNewRect" methodname="LargeJump_SnapsToNewRect" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" seed="841704750" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000151" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1067" name="TryAdd_RejectsFourthItem" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.TryAdd_RejectsFourthItem" methodname="TryAdd_RejectsFourthItem" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="1228175876" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.000126" asserts="0">
+              <test-case id="1068" name="NullInput_ReturnsEmpty" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests.NullInput_ReturnsEmpty" methodname="NullInput_ReturnsEmpty" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" seed="1142578722" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000081" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1062" name="SmallJitter_IsBlendedTowardPreviousRect" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests.SmallJitter_IsBlendedTowardPreviousRect" methodname="SmallJitter_IsBlendedTowardPreviousRect" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" seed="247412359" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000202" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1063" name="SmoothingIsRecursive_JitterDampsAcrossFrames" fullname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests.SmoothingIsRecursive_JitterDampsAcrossFrames" methodname="SmoothingIsRecursive_JitterDampsAcrossFrames" classname="MenuViewer.Tests.EditMode.OcrLineRectSmootherTests" runstate="Runnable" seed="438964528" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000145" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-suite type="TestFixture" id="1072" name="UserAllergenProfileTests" fullname="MenuViewer.Tests.EditMode.UserAllergenProfileTests" classname="MenuViewer.Tests.EditMode.UserAllergenProfileTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.003980" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="TestFixture" id="1069" name="OcrScreenRectMapperTests" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.001977" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1073" name="ResetFirstLaunch_RestoresOutOfBoxState" fullname="MenuViewer.Tests.EditMode.UserAllergenProfileTests.ResetFirstLaunch_RestoresOutOfBoxState" methodname="ResetFirstLaunch_RestoresOutOfBoxState" classname="MenuViewer.Tests.EditMode.UserAllergenProfileTests" runstate="Runnable" seed="11396710" result="Passed" start-time="2026-07-02 12:28:26Z" end-time="2026-07-02 12:28:26Z" duration="0.003504" asserts="0">
+              <test-case id="1073" name="NormalizedToScreenRect_InsetKeepsPositiveSize" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests.NormalizedToScreenRect_InsetKeepsPositiveSize" methodname="NormalizedToScreenRect_InsetKeepsPositiveSize" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" seed="1017667934" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000198" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1070" name="NormalizedToScreenRect_SameAspect_MapsTopLeftDirectly" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests.NormalizedToScreenRect_SameAspect_MapsTopLeftDirectly" methodname="NormalizedToScreenRect_SameAspect_MapsTopLeftDirectly" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" seed="1609735375" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000518" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="NormalizedToScreenRect_TallImage_AppliesVerticalCrop" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests.NormalizedToScreenRect_TallImage_AppliesVerticalCrop" methodname="NormalizedToScreenRect_TallImage_AppliesVerticalCrop" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" seed="1961898280" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000096" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1071" name="NormalizedToScreenRect_WideImage_AppliesHorizontalCrop" fullname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests.NormalizedToScreenRect_WideImage_AppliesHorizontalCrop" methodname="NormalizedToScreenRect_WideImage_AppliesHorizontalCrop" classname="MenuViewer.Tests.EditMode.OcrScreenRectMapperTests" runstate="Runnable" seed="973545755" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000077" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1074" name="ShoppingCartTests" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.002586" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1080" name="Changed_FiresOnMutationsOnly" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.Changed_FiresOnMutationsOnly" methodname="Changed_FiresOnMutationsOnly" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="522362960" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000414" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="Clear_EmptiesTheCart" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.Clear_EmptiesTheCart" methodname="Clear_EmptiesTheCart" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="1854393541" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000120" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1078" name="Remove_RemovesOnlyThatItemAndFreesASlot" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.Remove_RemovesOnlyThatItemAndFreesASlot" methodname="Remove_RemovesOnlyThatItemAndFreesASlot" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="1526609883" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000352" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1075" name="TryAdd_AcceptsUpToMaxItemsInOrder" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.TryAdd_AcceptsUpToMaxItemsInOrder" methodname="TryAdd_AcceptsUpToMaxItemsInOrder" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="210539781" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000364" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1077" name="TryAdd_RejectsDuplicateAndNullOrEmpty" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.TryAdd_RejectsDuplicateAndNullOrEmpty" methodname="TryAdd_RejectsDuplicateAndNullOrEmpty" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="1911588326" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000175" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1076" name="TryAdd_RejectsFourthItem" fullname="MenuViewer.Tests.EditMode.ShoppingCartTests.TryAdd_RejectsFourthItem" methodname="TryAdd_RejectsFourthItem" classname="MenuViewer.Tests.EditMode.ShoppingCartTests" runstate="Runnable" seed="1404792550" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.000147" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1081" name="UserAllergenProfileTests" fullname="MenuViewer.Tests.EditMode.UserAllergenProfileTests" classname="MenuViewer.Tests.EditMode.UserAllergenProfileTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.006275" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1082" name="ResetFirstLaunch_RestoresOutOfBoxState" fullname="MenuViewer.Tests.EditMode.UserAllergenProfileTests.ResetFirstLaunch_RestoresOutOfBoxState" methodname="ResetFirstLaunch_RestoresOutOfBoxState" classname="MenuViewer.Tests.EditMode.UserAllergenProfileTests" runstate="Runnable" seed="1426544053" result="Passed" start-time="2026-07-08 08:42:48Z" end-time="2026-07-08 08:42:48Z" duration="0.005624" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />

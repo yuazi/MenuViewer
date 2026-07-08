@@ -674,11 +674,15 @@ namespace MenuViewer.Overlay
             if (activeCatalog == null) return;
 
             var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
-            var alphaBoost = ShowDebugBoxes ? 1f : 0.85f;
+            var alphaBoost = ShowDebugBoxes ? 1f : 0.95f;
             var redColor = new Color(0.95f, 0.2f, 0.2f, alphaBoost);
             var greenColor = new Color(0.25f, 0.85f, 0.35f, alphaBoost);
             var orangeColor = new Color(1f, 0.6f, 0.1f, alphaBoost);
 
+            // Outline thickness is in raw screen pixels (the rects hug actual screen
+            // pixels, not UiScale logical space), so scale it by UiScale or the lines
+            // become hairlines on high-DPI phones.
+            var ui = UiScale;
             foreach (var line in rawLines)
             {
                 var screenRect = NormalizedToScreenRect(line.normalizedRect, status);
@@ -686,13 +690,15 @@ namespace MenuViewer.Overlay
                     && activeCatalog.TryGetItem(candidate.itemId, out var item))
                 {
                     var dangerous = item.Allergens.Length > 0 && myAllergens != null && myAllergens.HasAnyOf(item.Allergens);
-                    DrawOutline(screenRect, dangerous ? redColor : greenColor, dangerous ? 2.5f : 1.8f);
+                    var thickness = (dangerous ? 4f : 3f) * ui;
+                    DrawOutline(Expand(screenRect, thickness), dangerous ? redColor : greenColor, thickness);
                     continue;
                 }
 
                 if (FoodMatcher.TryMatchOne(line, activeCatalog, LowConfidenceThreshold, out _))
                 {
-                    DrawOutline(screenRect, orangeColor, 1.5f);
+                    var thickness = 2.2f * ui;
+                    DrawOutline(Expand(screenRect, thickness), orangeColor, thickness);
                 }
             }
         }
@@ -724,7 +730,8 @@ namespace MenuViewer.Overlay
             var selection = currentSelection.Value;
             var status = pipeline != null ? pipeline.CurrentOcrStatus : default;
             var sourceRectScreen = NormalizedToScreenRect(selection.match.normalizedRect, status);
-            DrawOutline(sourceRectScreen, new Color(1f, 0.9f, 0.1f, 1f), 2.5f);
+            var selectionThickness = 3.5f * UiScale;
+            DrawOutline(Expand(sourceRectScreen, selectionThickness), new Color(1f, 0.9f, 0.1f, 1f), selectionThickness);
 
             // The card (unlike the OCR outline, which must hug actual screen pixels) is
             // drawn in UiScale logical space so its text stays readable on high-DPI phones.
@@ -1113,6 +1120,12 @@ namespace MenuViewer.Overlay
             GUI.color = new Color(0.1f, 0.1f, 0.1f, 0.85f);
             GUI.DrawTexture(rect, pixelTexture);
             GUI.color = prev;
+        }
+
+        // Grows the rect so the outline band sits outside the text instead of covering it.
+        private static Rect Expand(Rect rect, float amount)
+        {
+            return new Rect(rect.x - amount, rect.y - amount, rect.width + amount * 2f, rect.height + amount * 2f);
         }
 
         private void DrawOutline(Rect rect, Color color, float thickness)
