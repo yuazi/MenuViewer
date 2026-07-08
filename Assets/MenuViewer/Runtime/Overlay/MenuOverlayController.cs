@@ -530,7 +530,7 @@ namespace MenuViewer.Overlay
             GUILayout.BeginArea(new Rect(panelX, topY, panelWidth, panelHeight), panelStyle);
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label("AR Menu Viewer", panelTitleStyle);
+            GUILayout.Label("VisionARy Menu", panelTitleStyle);
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("X", iconButtonStyle, GUILayout.Width(28f), GUILayout.Height(24f)))
             {
