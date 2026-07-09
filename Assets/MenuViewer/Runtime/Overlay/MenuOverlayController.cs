@@ -51,14 +51,14 @@ namespace MenuViewer.Overlay
         private readonly Dictionary<string, Texture2D> placeholderTextures = new Dictionary<string, Texture2D>();
         // Pixel-space (GUI top-left origin) rects of interactive controls drawn last repaint.
         private readonly List<Rect> blockingUiRects = new List<Rect>();
+        // Per-OCR-update memo of the low-confidence tappable check (see IsLowConfidenceTappable).
+        private readonly Dictionary<string, bool> lowConfidenceLineCache = new Dictionary<string, bool>(StringComparer.Ordinal);
 
         public bool ShowCalories { get; set; } = true;
         public bool ShowAllergies { get; set; } = true;
         public bool HighlightVegetarianVegan { get; set; } = true;
         public bool ShowDebugBoxes { get; set; }
         public bool ShowArPlanes { get; set; } = true;
-
-        public UserAllergenProfile MyAllergens => myAllergens;
 
         public void Configure(
             MenuDetectionPipeline detectionPipeline,
@@ -695,12 +695,26 @@ namespace MenuViewer.Overlay
                     continue;
                 }
 
-                if (FoodMatcher.TryMatchOne(line, activeCatalog, LowConfidenceThreshold, out _))
+                if (IsLowConfidenceTappable(line, activeCatalog))
                 {
                     var thickness = 2.2f * ui;
                     DrawOutline(Expand(screenRect, thickness + OutlineTextGap * ui), orangeColor, thickness);
                 }
             }
+        }
+
+        // Fuzzy matching is expensive and OnGUI runs several times per frame, while the
+        // OCR lines only change ~2x/second — memoize per line text until the next update.
+        private bool IsLowConfidenceTappable(MenuViewer.Ocr.RecognizedTextLine line, FoodCatalog activeCatalog)
+        {
+            if (lowConfidenceLineCache.TryGetValue(line.text, out var tappable))
+            {
+                return tappable;
+            }
+
+            tappable = FoodMatcher.TryMatchOne(line, activeCatalog, LowConfidenceThreshold, out _);
+            lowConfidenceLineCache[line.text] = tappable;
+            return tappable;
         }
 
         private bool TryFindCandidateMatch(MenuViewer.Ocr.RecognizedTextLine line, out FoodMatch match)
@@ -991,6 +1005,7 @@ namespace MenuViewer.Overlay
         private void HandleRawLinesUpdated(IReadOnlyList<MenuViewer.Ocr.RecognizedTextLine> recognizedLines)
         {
             rawLines = recognizedLines;
+            lowConfidenceLineCache.Clear();
         }
 
         private void HandleSelectionChanged(MenuTapSelectionController.TapSelection? selection)

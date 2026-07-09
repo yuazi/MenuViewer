@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 5e3e530a845c94fcda57ee1c895fbe01
+guid: 0874fd78c23ed439b82fabec417e2f24
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -24,5 +24,17 @@ ScriptedImporter:
     skinUpdateWhenOffscreen: 1
     lightIntensityFactor: 1
     sceneObjectCreation: 2
-  assetDependencies: []
-  reportItems: []
+  assetDependencies:
+  - type: 1
+    originalUri: Assets/MenuViewer/Runtime/Food/Resources/FoodModels/Textures/colormap.png
+    assetPath: 
+  reportItems:
+  - type: 0
+    code: 43
+    messages:
+    - Couldn't load texture at Assets/MenuViewer/Runtime/Food/Resources/FoodModels/Textures/colormap.png
+    - Assets/MenuViewer/Runtime/Food/Resources/FoodModels/Textures/colormap.png
+  - type: 0
+    code: 45
+    messages:
+    - 0

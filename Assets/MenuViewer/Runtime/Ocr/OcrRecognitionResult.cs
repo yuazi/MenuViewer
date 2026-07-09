@@ -34,7 +34,6 @@ namespace MenuViewer.Ocr
         public readonly int imageWidth;
         public readonly int imageHeight;
 
-        public int LineCount => lines?.Count ?? 0;
         public bool HasError => !string.IsNullOrWhiteSpace(errorMessage);
     }
 }
