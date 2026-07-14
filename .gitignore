@@ -27,3 +27,4 @@ iOSBuild/
 *.zip
 *.lscache
 docs/
+TestResults-*.xml

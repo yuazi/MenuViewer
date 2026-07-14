@@ -116,7 +116,21 @@ namespace MenuViewer.Tests.PlayMode
         [UnityTest]
         public IEnumerator ArPresenter_ProceduralFallbackUsesDishSpecificGeometry()
         {
-            var rig = ArRig.Create("AR Procedural Model Test");
+            // The demo catalog now ships a model for every dish, so build an item
+            // without a modelPrefab to force the procedural fallback path.
+            var catalog = ScriptableObject.CreateInstance<FoodCatalog>();
+            catalog.Initialize(new[]
+            {
+                FoodItemDefinition.Create(
+                    "margherita_pizza",
+                    "Margherita Pizza",
+                    new[] { "margherita pizza" },
+                    850,
+                    new AllergyTag[0],
+                    new DietTag[0])
+            });
+
+            var rig = ArRig.Create("AR Procedural Model Test", catalog);
 
             Assert.IsTrue(rig.Presenter.SetPending("margherita_pizza"));
             Assert.IsTrue(rig.Presenter.TryPlacePending(Pose.identity));

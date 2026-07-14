@@ -12,7 +12,6 @@ namespace MenuViewer.Food
         [SerializeField] private int caloriesKcal;
         [SerializeField] private AllergyTag[] allergens;
         [SerializeField] private DietTag[] dietTags;
-        [SerializeField] private Sprite thumbnail;
         [SerializeField] private GameObject modelPrefab;
         [SerializeField] private float defaultScaleMeters = 0.12f;
         [SerializeField] private Vector3 modelRotationEuler;
@@ -23,7 +22,6 @@ namespace MenuViewer.Food
         public int CaloriesKcal => caloriesKcal;
         public AllergyTag[] Allergens => allergens ?? Array.Empty<AllergyTag>();
         public DietTag[] DietTags => dietTags ?? Array.Empty<DietTag>();
-        public Sprite Thumbnail => thumbnail;
         public GameObject ModelPrefab => modelPrefab;
         public float DefaultScaleMeters => defaultScaleMeters <= 0f ? 0.12f : defaultScaleMeters;
         public Vector3 ModelRotationEuler => modelRotationEuler;
@@ -36,7 +34,6 @@ namespace MenuViewer.Food
             AllergyTag[] allergens,
             DietTag[] dietTags,
             float defaultScaleMeters = 0.12f,
-            Sprite thumbnail = null,
             GameObject modelPrefab = null,
             Vector3 modelRotationEuler = default)
         {
@@ -49,7 +46,6 @@ namespace MenuViewer.Food
                 allergens = allergens ?? Array.Empty<AllergyTag>(),
                 dietTags = dietTags ?? Array.Empty<DietTag>(),
                 defaultScaleMeters = defaultScaleMeters,
-                thumbnail = thumbnail,
                 modelPrefab = modelPrefab,
                 modelRotationEuler = modelRotationEuler
             };

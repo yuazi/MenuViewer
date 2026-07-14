@@ -127,11 +127,6 @@ namespace MenuViewer.AR
             SetState(state);
         }
 
-        public void ClearManualState()
-        {
-            manualStateOverride = false;
-        }
-
         public void SetLocked(Pose pose)
         {
             manualStateOverride = false;

@@ -70,7 +70,11 @@ namespace MenuViewer.Bootstrap
             var cameraManager = cameraObject.AddComponent<ARCameraManager>();
             cameraManager.autoFocusRequested = true;
             cameraObject.AddComponent<ARCameraBackground>();
-            TryConfigureEnvironmentDepth(cameraObject);
+            // No AROcclusionManager on purpose: LiDAR environment-depth occlusion is far
+            // coarser (256x192) than the camera image and mis-culls fragments of the food
+            // models in blocky screen-space patches (verified on device: pizza top surface
+            // punched through to its underside, bowl walls full of holes). The food always
+            // sits on top of the table, so occlusion adds nothing here.
             origin.Camera = camera;
 
             var servicesObject = new GameObject("Menu Viewer Services");
@@ -121,22 +125,6 @@ namespace MenuViewer.Bootstrap
             {
                 allergenPicker.ShowFirstLaunch();
             }
-        }
-
-        private static void TryConfigureEnvironmentDepth(GameObject cameraObject)
-        {
-            var occlusionSubsystem = GetLoadedSubsystem<XROcclusionSubsystem>();
-            var descriptor = occlusionSubsystem?.subsystemDescriptor;
-            if (descriptor == null
-                || !ShouldRequestOptionalArCapability(descriptor.environmentDepthImageSupported))
-            {
-                return;
-            }
-
-            var occlusionManager = cameraObject.AddComponent<AROcclusionManager>();
-            occlusionManager.requestedEnvironmentDepthMode = EnvironmentDepthMode.Fastest;
-            occlusionManager.environmentDepthTemporalSmoothingRequested =
-                ShouldRequestOptionalArCapability(descriptor.environmentDepthTemporalSmoothingSupported);
         }
 
         private static ARMeshManager TryCreateMeshManager(GameObject originObject)

@@ -14,6 +14,7 @@ namespace MenuViewer.Food
         private IOcrDiagnosticsSource diagnosticsSource;
         private FoodMatcher matcher;
         private FoodMatchStabilizer stabilizer;
+        private OcrLineRectSmoother rectSmoother;
         private IReadOnlyList<RecognizedTextLine> currentRawLines = Array.Empty<RecognizedTextLine>();
         private IReadOnlyList<FoodMatch> currentCandidateMatches = Array.Empty<FoodMatch>();
         private IReadOnlyList<FoodMatch> currentStableMatches = Array.Empty<FoodMatch>();
@@ -50,6 +51,7 @@ namespace MenuViewer.Food
             diagnosticsSource = service as IOcrDiagnosticsSource;
             matcher = new FoodMatcher(matchThreshold);
             stabilizer = new FoodMatchStabilizer();
+            rectSmoother = new OcrLineRectSmoother();
             currentRawLines = Array.Empty<RecognizedTextLine>();
             currentCandidateMatches = Array.Empty<FoodMatch>();
             currentStableMatches = Array.Empty<FoodMatch>();
@@ -73,6 +75,7 @@ namespace MenuViewer.Food
         {
             matcher = new FoodMatcher(matchThreshold);
             stabilizer = new FoodMatchStabilizer();
+            rectSmoother = new OcrLineRectSmoother();
         }
 
         private void Update()
@@ -115,7 +118,10 @@ namespace MenuViewer.Food
 
         private void HandleLinesRecognized(IReadOnlyList<RecognizedTextLine> lines)
         {
-            currentRawLines = lines ?? Array.Empty<RecognizedTextLine>();
+            // Smoothed rects are published everywhere (overlay outlines, tap hit-testing)
+            // so what the user sees and what a tap hits never diverge.
+            rectSmoother ??= new OcrLineRectSmoother();
+            currentRawLines = rectSmoother.Smooth(lines);
             RawLinesUpdated?.Invoke(currentRawLines);
 
             if (diagnosticsSource == null)
@@ -134,7 +140,7 @@ namespace MenuViewer.Food
             stabilizerClock = now;
             stabilizerClockSetAtRealtime = Time.realtimeSinceStartupAsDouble;
             hasStabilizerClock = true;
-            var rawMatches = matcher.Match(lines, catalog);
+            var rawMatches = matcher.Match(currentRawLines, catalog);
             currentCandidateMatches = rawMatches;
             CandidateMatchesUpdated?.Invoke(currentCandidateMatches);
             currentStableMatches = stabilizer.Update(rawMatches, now);

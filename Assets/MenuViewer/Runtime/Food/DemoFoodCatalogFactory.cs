@@ -29,13 +29,16 @@ namespace MenuViewer.Food
         {
             return new[]
             {
+                // Items without a modelPrefab fall back to the dish-specific
+                // procedural geometry in ProceduralFoodModelFactory.
                 FoodItemDefinition.Create(
                     "margherita_pizza",
                     "Margherita Pizza",
                     new[] { "margherita pizza", "pizza margherita", "classic margherita" },
                     850,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy },
-                    new[] { DietTag.Vegetarian }),
+                    new[] { DietTag.Vegetarian },
+                    modelPrefab: LoadModel("FoodModels/margherita_pizza")),
                 FoodItemDefinition.Create(
                     "caesar_salad",
                     "Caesar Salad",
@@ -85,14 +88,16 @@ namespace MenuViewer.Food
                     new[] { "beef tacos", "tacos de carne", "crispy beef tacos" },
                     680,
                     new[] { AllergyTag.Gluten, AllergyTag.Dairy },
-                    new DietTag[0]),
+                    new DietTag[0],
+                    modelPrefab: LoadModel("FoodModels/beef_tacos")),
                 FoodItemDefinition.Create(
                     "pad_thai",
                     "Pad Thai",
                     new[] { "pad thai", "prawn pad thai", "chicken pad thai" },
                     760,
                     new[] { AllergyTag.Peanuts, AllergyTag.Egg, AllergyTag.Shellfish, AllergyTag.Soy },
-                    new[] { DietTag.Spicy }),
+                    new[] { DietTag.Spicy },
+                    modelPrefab: LoadModel("FoodModels/pad_thai_pointcloud")),
                 FoodItemDefinition.Create(
                     "mushroom_risotto",
                     "Mushroom Risotto",
@@ -121,7 +126,8 @@ namespace MenuViewer.Food
                     new[] { "chicken curry", "butter chicken", "curry chicken" },
                     700,
                     new[] { AllergyTag.Dairy },
-                    new[] { DietTag.Spicy })
+                    new[] { DietTag.Spicy },
+                    modelPrefab: LoadModel("FoodModels/chicken_curry"))
             };
         }
     }
