@@ -494,8 +494,7 @@ namespace MenuViewer.Overlay
             GUI.matrix = prevMatrix;
         }
 
-        private static float UiScale =>
-            Mathf.Clamp(Mathf.Min(Screen.width, Screen.height) / 700f, 1f, 2.2f);
+        private static float UiScale => OverlayUiScale.Current;
 
         private void DrawTogglePanel()
         {

@@ -67,7 +67,7 @@ namespace MenuViewer.Overlay
             if (!visible) return;
             EnsureStyles();
 
-            var scale = Mathf.Clamp(Mathf.Min(Screen.width, Screen.height) / 700f, 1f, 2.2f);
+            var scale = OverlayUiScale.Current;
             var prevMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
 
