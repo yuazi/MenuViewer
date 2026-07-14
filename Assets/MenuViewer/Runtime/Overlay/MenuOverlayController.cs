@@ -20,6 +20,7 @@ namespace MenuViewer.Overlay
         private const float CartRemoveWidth = 44f;
         private const float LowConfidenceThreshold = 0.55f;
         private const float OutlineTextGap = 5f;
+        private const float GuideHeight = 116f;
 
         [SerializeField] private MenuDetectionPipeline pipeline;
         [SerializeField] private FoodCatalog catalog;
@@ -35,6 +36,7 @@ namespace MenuViewer.Overlay
         private MenuTapSelectionController.TapSelection? currentSelection;
         private UserAllergenProfile myAllergens;
         private ShoppingCart cart;
+        private FirstUseGuide firstUseGuide;
         private bool panelExpanded;
         private GUIStyle badgeStyle;
         private GUIStyle badgeTitleStyle;
@@ -47,6 +49,9 @@ namespace MenuViewer.Overlay
         private GUIStyle panelButtonStyle;
         private GUIStyle iconButtonStyle;
         private GUIStyle cartChipButtonStyle;
+        private GUIStyle guideTitleStyle;
+        private GUIStyle guideBodyStyle;
+        private GUIStyle guideButtonStyle;
         private Texture2D pixelTexture;
         private readonly Dictionary<string, Texture2D> placeholderTextures = new Dictionary<string, Texture2D>();
         // Pixel-space (GUI top-left origin) rects of interactive controls drawn last repaint.
@@ -59,6 +64,9 @@ namespace MenuViewer.Overlay
         public bool HighlightVegetarianVegan { get; set; } = true;
         public bool ShowDebugBoxes { get; set; }
         public bool ShowArPlanes { get; set; } = true;
+        public FirstUseGuideStep CurrentGuideStep =>
+            firstUseGuide != null ? firstUseGuide.CurrentStep : FirstUseGuideStep.ScanMenu;
+        public bool IsGuideVisible => firstUseGuide != null && firstUseGuide.IsVisible;
 
         public void Configure(
             MenuDetectionPipeline detectionPipeline,
@@ -114,6 +122,7 @@ namespace MenuViewer.Overlay
             planeVisualizationController = planeVisualizer;
             surfacePlacementController = surfaceController;
             cart = shoppingCart;
+            firstUseGuide = new FirstUseGuide();
             ApplyPlaneVisibilityAll();
         }
 
@@ -132,6 +141,7 @@ namespace MenuViewer.Overlay
 
             cart?.Clear();
             tapController?.Clear();
+            firstUseGuide?.Reset();
             panelExpanded = false;
             allergenPicker?.ShowFirstLaunch();
         }
@@ -236,6 +246,7 @@ namespace MenuViewer.Overlay
                 blockingUiRects.Clear();
             }
             if (allergenPicker != null && allergenPicker.IsVisible) return;
+            UpdateFirstUseGuide();
             DrawTogglePanel();
             DrawTappableHints();
             DrawSelectionCard();
@@ -243,6 +254,98 @@ namespace MenuViewer.Overlay
             DrawPendingPlacementHint();
             DrawCartBar();
             DrawClearPlacementButton();
+            DrawFirstUseGuide();
+        }
+
+        private void UpdateFirstUseGuide()
+        {
+            firstUseGuide?.Observe(
+                candidateMatches != null && candidateMatches.Count > 0,
+                currentSelection.HasValue && currentSelection.Value.hasItem,
+                cart != null && cart.Count > 0,
+                foodAnchorPresenter != null && foodAnchorPresenter.PendingItemId != null,
+                foodAnchorPresenter != null && foodAnchorPresenter.HasPlacement);
+        }
+
+        private void DrawFirstUseGuide()
+        {
+            if (firstUseGuide == null || !firstUseGuide.IsVisible || panelExpanded)
+            {
+                return;
+            }
+
+            ResolveGuideCopy(firstUseGuide.CurrentStep, out var title, out var body);
+
+            var scale = UiScale;
+            var previousMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            var safe = Screen.safeArea;
+            var logicalWidth = Screen.width / scale;
+            var topInset = (Screen.height - safe.yMax) / scale;
+            var width = Mathf.Min(460f, logicalWidth - ScreenMargin * 2f);
+            var rect = new Rect(
+                (logicalWidth - width) * 0.5f,
+                topInset + 64f,
+                width,
+                GuideHeight);
+
+            DrawFadedBox(rect, string.Empty, 1f, new Color(0.07f, 0.08f, 0.1f, 0.96f), badgeStyle);
+            var previousColor = GUI.color;
+            GUI.color = new Color(1f, 0.76f, 0.12f, 1f);
+            GUI.DrawTexture(new Rect(rect.x, rect.y, 5f, rect.height), pixelTexture);
+            GUI.color = previousColor;
+
+            var buttonLabel = firstUseGuide.CurrentStep == FirstUseGuideStep.Success ? "Got it" : "Skip";
+            const float buttonWidth = 74f;
+            var buttonRect = new Rect(rect.xMax - buttonWidth - 12f, rect.y + 10f, buttonWidth, 32f);
+            GUI.Label(new Rect(rect.x + 18f, rect.y + 9f, rect.width - buttonWidth - 44f, 30f), title, guideTitleStyle);
+            GUI.Label(new Rect(rect.x + 18f, rect.y + 46f, rect.width - 36f, 60f), body, guideBodyStyle);
+            if (GUI.Button(buttonRect, buttonLabel, guideButtonStyle))
+            {
+                firstUseGuide.Dismiss();
+            }
+
+            RegisterBlockingRect(rect, scale);
+            GUI.matrix = previousMatrix;
+        }
+
+        private void ResolveGuideCopy(FirstUseGuideStep step, out string title, out string body)
+        {
+            switch (step)
+            {
+                case FirstUseGuideStep.TapMenuItem:
+                    title = "2 / 5   TAP A DISH";
+                    body = "Tap any outlined dish name to open calories, diet, and allergy details.";
+                    return;
+
+                case FirstUseGuideStep.AddToCart:
+                    title = "3 / 5   ADD THE DISH";
+                    body = "Review the dish card, then tap Add to cart to keep it for AR viewing.";
+                    return;
+
+                case FirstUseGuideStep.ChooseCartItem:
+                    title = "4 / 5   CHOOSE FROM CART";
+                    body = "Tap the dish in the bottom bar when you are ready to see it on the table.";
+                    return;
+
+                case FirstUseGuideStep.PlaceOnTable:
+                    title = "5 / 5   PLACE ON TABLE";
+                    body = foodAnchorPresenter != null && foodAnchorPresenter.IsScanArmed
+                        ? "Move slowly over the table. When the preview turns green, tap to place the dish."
+                        : "Point away from the menu at an open table, then tap Scan table below.";
+                    return;
+
+                case FirstUseGuideStep.Success:
+                    title = "DISH PLACED";
+                    body = "Pinch to resize, twist to rotate, or tap the model to remove it. You are ready.";
+                    return;
+
+                default:
+                    title = "1 / 5   SCAN THE MENU";
+                    body = "Point the camera at a printed menu and hold steady until dish names are outlined.";
+                    return;
+            }
         }
 
         // Logical-space height reserved at the bottom of the screen by the cart chip bar,
@@ -524,7 +627,7 @@ namespace MenuViewer.Overlay
             }
 
             var panelWidth = Mathf.Min(StatusPanelWidth, logicalW - rightX * 2f);
-            var panelHeight = ShowDebugBoxes ? 406f : 314f;
+            var panelHeight = ShowDebugBoxes ? 440f : 348f;
             var panelX = logicalW - panelWidth - rightX;
             RegisterBlockingRect(new Rect(panelX, topY, panelWidth, panelHeight), scale);
             GUILayout.BeginArea(new Rect(panelX, topY, panelWidth, panelHeight), panelStyle);
@@ -555,6 +658,12 @@ namespace MenuViewer.Overlay
             if (GUILayout.Button("Edit allergens", panelButtonStyle, GUILayout.Height(28f)) && allergenPicker != null)
             {
                 allergenPicker.Show();
+            }
+
+            if (GUILayout.Button("Show quick guide", panelButtonStyle, GUILayout.Height(28f)))
+            {
+                firstUseGuide?.Replay();
+                panelExpanded = false;
             }
 
             if (GUILayout.Button("Reset demo (first launch)", panelButtonStyle, GUILayout.Height(28f)))
@@ -824,7 +933,7 @@ namespace MenuViewer.Overlay
 
         private void DrawTapPrompt()
         {
-            if (currentSelection.HasValue || rawLines == null || rawLines.Count == 0)
+            if (IsGuideVisible || currentSelection.HasValue || rawLines == null || rawLines.Count == 0)
             {
                 return;
             }
@@ -1107,6 +1216,29 @@ namespace MenuViewer.Overlay
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = Color.white }
+            };
+
+            guideTitleStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = new Color(1f, 0.8f, 0.25f) }
+            };
+
+            guideBodyStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.UpperLeft,
+                fontSize = 16,
+                wordWrap = true,
+                normal = { textColor = Color.white }
+            };
+
+            guideButtonStyle = new GUIStyle(GUI.skin.button)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 14,
+                fontStyle = FontStyle.Bold
             };
 
             pixelTexture = new Texture2D(1, 1);
