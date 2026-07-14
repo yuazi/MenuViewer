@@ -26,4 +26,5 @@ CLAUDE.md
 iOSBuild/
 *.zip
 *.lscache
+docs/
 TestResults-*.xml
